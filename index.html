@@ -1,0 +1,4463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>全球首都時區互動儀表板 · World Capital Timezones</title>
+  <style>
+/* ==========================================================================
+   World Capital Timezones Studio — Precision Horology & Observatory Theme
+   ========================================================================== */
+
+:root {
+  --bg-body: #060b14;
+  --bg-panel: rgba(13, 21, 36, 0.88);
+  --bg-elevated: rgba(20, 32, 54, 0.82);
+  --bg-input: rgba(9, 15, 28, 0.9);
+  --border: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.36);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --accent: #38bdf8;
+  --accent-strong: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --amber: #fbbf24;
+  --emerald: #10b981;
+  --rose: #fb7185;
+
+  --shadow-lg: 0 18px 45px rgba(0, 0, 0, 0.45);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --bg-body: #eef4fa;
+  --bg-panel: rgba(255, 255, 255, 0.94);
+  --bg-elevated: #f8fafc;
+  --bg-input: #ffffff;
+  --border: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(2, 132, 199, 0.42);
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --accent: #0284c7;
+  --accent-strong: #0369a1;
+  --accent-soft: rgba(2, 132, 199, 0.11);
+  --amber: #d97706;
+  --emerald: #059669;
+  --rose: #e11d48;
+
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-body);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-image: radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(251, 191, 36, 0.06), transparent 36%);
+  min-height: 100vh;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+/* Crisp ISO Country Code Micro-Badges (cross-platform consistent) */
+.iso-badge {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.iso-sm {
+  width: 24px;
+  height: 18px;
+  font-size: 0.64rem;
+  margin-right: 6px;
+}
+
+.iso-md {
+  width: 28px;
+  height: 22px;
+  font-size: 0.7rem;
+}
+
+.iso-lg {
+  width: 34px;
+  height: 26px;
+  font-size: 0.78rem;
+  border-radius: 7px;
+}
+
+/* --- Layout Shell --- */
+.app-shell {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 20px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* --- Header --- */
+.top-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 20px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-orb {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(251, 191, 36, 0.16));
+  border: 1px solid var(--border-strong);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brand-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.utc-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--border-strong);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.ref-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.ref-label {
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ref-selector select,
+.sort-select {
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
+.ref-selector select option,
+.sort-select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+[data-theme="light"] .ref-selector select option,
+[data-theme="light"] .sort-select option {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.ctrl-btn,
+.preset-btn,
+.primary-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ctrl-btn:hover,
+.preset-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* --- Panels --- */
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.panel-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.count-badge {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* --- Hero Grid: Map + Directory --- */
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: stretch;
+}
+
+/* --- Map Panel --- */
+.map-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.map-toolbar {
+  padding: 11px 16px;
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.mode-badge {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.mode-badge.live {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+[data-theme="light"] .mode-badge.live {
+  color: #047857;
+}
+
+.mode-badge.sim {
+  background: rgba(251, 191, 36, 0.16);
+  color: var(--amber);
+  border: 1px solid rgba(251, 191, 36, 0.38);
+}
+
+.ref-summary {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+
+.toggle-chip:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.toggle-chip input {
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.map-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  overflow: hidden;
+  user-select: none;
+}
+
+#worldMapCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+
+/* Map Overlay Controls */
+.map-zoom-controls {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-zoom-controls button {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.map-zoom-controls button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.map-legend {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-ref { background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+.dot-day { background: #fbbf24; }
+.dot-dusk { background: #fb7185; }
+.dot-night { background: #60a5fa; }
+
+/* Map Hover Tooltip */
+.map-tooltip {
+  position: absolute;
+  width: 226px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(8, 14, 26, 0.94);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.48);
+  color: #f1f5f9;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  z-index: 20;
+  backdrop-filter: blur(10px);
+}
+
+[data-theme="light"] .map-tooltip {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+}
+
+.map-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tt-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tt-flag {
+  font-size: 1.35rem;
+}
+
+.tt-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.tt-country {
+  font-weight: 500;
+  font-size: 0.78rem;
+  opacity: 0.75;
+}
+
+.tt-en {
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+
+.tt-time-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 4px 0;
+}
+
+.tt-time {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.tt-time span {
+  font-size: 0.84rem;
+  opacity: 0.7;
+}
+
+.tt-phase {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+
+.tt-meta {
+  font-size: 0.74rem;
+  opacity: 0.8;
+}
+
+.tt-hint {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.7rem;
+  color: var(--amber);
+}
+
+/* Time-Travel Scrubber Bar */
+.time-scrubber-bar {
+  padding: 13px 16px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.scrubber-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.scrubber-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.scrubber-title strong {
+  color: var(--accent);
+  font-size: 0.96rem;
+}
+
+.cursor-geo {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.scrubber-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.preset-btn {
+  padding: 5px 9px;
+  font-size: 0.76rem;
+}
+
+.preset-btn.active {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #34d399;
+}
+
+[data-theme="light"] .preset-btn.active {
+  color: #047857;
+}
+
+.scrubber-inputs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.date-input {
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.date-input:focus {
+  border-color: var(--accent);
+}
+
+.slider-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+#timeSlider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  margin: 0;
+}
+
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+/* --- Right Sidebar Directory --- */
+.directory-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 612px;
+}
+
+.directory-controls {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.search-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 10px;
+}
+
+.search-box:focus-within {
+  border-color: var(--accent);
+}
+
+.search-icon {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+#searchInput {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  padding: 8px 0;
+  outline: none;
+}
+
+.sort-select {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 8px;
+  font-size: 0.78rem;
+}
+
+.region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.region-tab {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.region-tab:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.region-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #031525;
+}
+
+[data-theme="light"] .region-tab.active {
+  color: #ffffff;
+}
+
+.directory-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.directory-list::-webkit-scrollbar {
+  width: 6px;
+}
+.directory-list::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+
+.dir-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: rgba(148, 163, 184, 0.04);
+  transition: all 0.14s ease;
+}
+
+.dir-item:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+.dir-item.is-pinned {
+  border-color: rgba(56, 189, 248, 0.26);
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.dir-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  cursor: pointer;
+  flex: 1;
+}
+
+.dir-flag {
+  font-size: 1.22rem;
+  flex-shrink: 0;
+}
+
+.dir-info {
+  min-width: 0;
+}
+
+.dir-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dir-country {
+  font-size: 0.74rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.mini-dst {
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(251, 191, 36, 0.18);
+  color: var(--amber);
+}
+
+.dir-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dir-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.dir-phase {
+  font-size: 0.84rem;
+}
+
+.dir-time {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.pin-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.pin-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pin-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* --- Pinned Capital Cards Deck --- */
+.cards-grid {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+  gap: 14px;
+}
+
+.capital-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.capital-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+.capital-card.is-reference {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 10px 24px rgba(14, 165, 233, 0.12);
+}
+
+.capital-card.theme-day {
+  background-image: linear-gradient(145deg, rgba(251, 191, 36, 0.08), transparent 55%);
+}
+
+.capital-card.theme-night {
+  background-image: linear-gradient(145deg, rgba(59, 130, 246, 0.1), transparent 55%);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.card-title-group {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.card-flag {
+  font-size: 1.55rem;
+  line-height: 1;
+}
+
+.card-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.card-name {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card-country {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.card-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.badge-ref {
+  background: var(--accent);
+  color: #031525;
+}
+
+[data-theme="light"] .badge-ref {
+  color: #ffffff;
+}
+
+.badge-dst {
+  background: rgba(251, 191, 36, 0.18);
+  color: var(--amber);
+}
+
+.card-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: all 0.14s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.icon-btn.danger:hover {
+  border-color: var(--rose);
+  color: var(--rose);
+}
+
+.card-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Analog Clock SVG */
+.clock-wrap {
+  width: 66px;
+  height: 66px;
+  flex-shrink: 0;
+}
+
+.analog-clock {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.analog-clock.is-day .clock-face {
+  fill: #f8fafc;
+  stroke: #cbd5e1;
+  stroke-width: 1.8;
+}
+.analog-clock.is-day .clock-tick {
+  stroke: #94a3b8;
+  stroke-width: 1;
+}
+.analog-clock.is-day .clock-tick.major {
+  stroke: #334155;
+  stroke-width: 1.5;
+}
+.analog-clock.is-day .hand-hour {
+  stroke: #0f172a;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.analog-clock.is-day .hand-minute {
+  stroke: #334155;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.analog-clock.is-night .clock-face {
+  fill: #0b1324;
+  stroke: #334155;
+  stroke-width: 1.8;
+}
+.analog-clock.is-night .clock-tick {
+  stroke: #475569;
+  stroke-width: 1;
+}
+.analog-clock.is-night .clock-tick.major {
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}
+.analog-clock.is-night .hand-hour {
+  stroke: #f8fafc;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+.analog-clock.is-night .hand-minute {
+  stroke: #cbd5e1;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.hand-second {
+  stroke: #f59e0b;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.clock-pivot {
+  fill: #f59e0b;
+}
+
+.time-readout {
+  flex: 1;
+  min-width: 0;
+}
+
+.digital-row {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.digital-main {
+  font-size: 1.68rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.digital-sec {
+  font-size: 0.96rem;
+  color: var(--text-muted);
+}
+
+.digital-period {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-left: 4px;
+}
+
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.rel-day {
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.rel-day.shifted {
+  background: rgba(251, 191, 36, 0.2);
+  color: var(--amber);
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 0.74rem;
+}
+
+.phase-pill {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.diff-text {
+  color: var(--text-secondary);
+}
+
+.card-note {
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+/* --- 24H Meeting Planner Matrix --- */
+.meeting-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.tier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.tier-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.swatch-work { background: rgba(16, 185, 129, 0.65); }
+.swatch-flex { background: rgba(245, 158, 11, 0.55); }
+.swatch-sleep { background: rgba(51, 65, 85, 0.7); }
+
+.overlap-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.overlap-dot.ideal { background: #10b981; }
+.overlap-dot.good { background: #f59e0b; }
+.overlap-dot.fair { background: #64748b; }
+
+.meeting-matrix-wrap {
+  overflow-x: auto;
+  padding: 14px 16px 18px;
+}
+
+.mp-table {
+  width: 100%;
+  min-width: 780px;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.75rem;
+}
+
+.mp-corner {
+  text-align: left;
+  padding: 6px 8px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  min-width: 112px;
+}
+
+.mp-hour-head {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  padding: 6px 2px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.14s ease;
+  border-bottom: 2px solid transparent;
+}
+
+.mp-hour-head.quality-ideal {
+  border-bottom-color: #10b981;
+  color: #34d399;
+}
+
+[data-theme="light"] .mp-hour-head.quality-ideal {
+  color: #047857;
+}
+
+.mp-hour-head.quality-good {
+  border-bottom-color: #f59e0b;
+}
+
+.mp-hour-head.is-active {
+  background: var(--accent);
+  color: #031525;
+}
+
+[data-theme="light"] .mp-hour-head.is-active {
+  color: #ffffff;
+}
+
+.mp-city-cell {
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--bg-elevated);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mp-city-cell.is-ref {
+  border-left: 3px solid var(--accent);
+}
+
+.mp-flag {
+  margin-right: 6px;
+}
+
+.mp-cell {
+  position: relative;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  padding: 8px 2px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.mp-cell:hover {
+  transform: scale(1.08);
+  filter: brightness(1.18);
+  z-index: 2;
+}
+
+.mp-cell.tier-work {
+  background: rgba(16, 185, 129, 0.24);
+  color: #a7f3d0;
+}
+
+.mp-cell.tier-flex {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fde68a;
+}
+
+.mp-cell.tier-sleep {
+  background: rgba(30, 41, 59, 0.55);
+  color: #64748b;
+}
+
+[data-theme="light"] .mp-cell.tier-work {
+  background: rgba(16, 185, 129, 0.22);
+  color: #065f46;
+}
+
+[data-theme="light"] .mp-cell.tier-flex {
+  background: rgba(245, 158, 11, 0.2);
+  color: #92400e;
+}
+
+[data-theme="light"] .mp-cell.tier-sleep {
+  background: rgba(148, 163, 184, 0.22);
+  color: #475569;
+}
+
+.mp-cell.is-active {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+  filter: brightness(1.15);
+}
+
+.mp-day-tag {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 0.56rem;
+  color: var(--amber);
+}
+
+.mp-min-tag {
+  display: block;
+  font-size: 0.56rem;
+  line-height: 1;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+
+/* --- Toast --- */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translate(-50%, 16px);
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  border: 1px solid var(--border-strong);
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 999;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --- Responsive --- */
+@media (max-width: 1120px) {
+  .hero-grid {
+    grid-template-columns: 1fr;
+  }
+  .directory-panel {
+    max-height: 400px;
+  }
+}
+
+@media (max-width: 680px) {
+  .app-shell {
+    padding: 10px 12px 28px;
+  }
+  .map-canvas-wrap {
+    height: 290px;
+  }
+  .scrubber-inputs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+  #searchInput,
+  .ref-selector select,
+  .sort-select,
+  .date-input {
+    font-size: 16px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Observatory Header -->
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-orb" aria-hidden="true">🌐</div>
+        <div>
+          <h1>全球首都時區互動儀表板</h1>
+          <p class="brand-sub">World Capital Timezones · 即時晝夜晨昏線與跨國會議規劃</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="utc-pill mono" id="headerUtcClock">UTC 00:00:00</div>
+
+        <label class="ref-selector" title="選擇計算時差與會議時間軸的基準首都">
+          <span class="ref-label">基準首都</span>
+          <select id="referenceSelect" aria-label="基準首都"></select>
+        </label>
+
+        <button class="ctrl-btn" id="btnFormatToggle" type="button">24 小時制</button>
+        <button class="ctrl-btn" id="btnThemeToggle" type="button">☀️ 淺色模式</button>
+      </div>
+    </header>
+
+    <!-- Main Split Stage: Interactive Map + Right Capital Directory -->
+    <section class="hero-grid">
+      <!-- Interactive World Map Card -->
+      <div class="panel map-panel">
+        <div class="panel-header map-toolbar">
+          <div class="toolbar-left">
+            <span class="mode-badge live" id="modeBadge">● LIVE 即時同步</span>
+            <span class="ref-summary mono" id="refTimeSummary">--</span>
+          </div>
+
+          <div class="toolbar-right">
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleTerminator" checked />
+              <span>晝夜晨昏線</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleTzBands" checked />
+              <span>UTC 時區帶</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggleLabels" checked />
+              <span>城市標籤</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="map-canvas-wrap" id="mapCanvasWrap">
+          <canvas id="worldMapCanvas"></canvas>
+
+          <!-- Floating Hover Tooltip -->
+          <div class="map-tooltip" id="mapTooltip" role="status" aria-live="polite"></div>
+
+          <!-- Zoom Controls -->
+          <div class="map-zoom-controls">
+            <button id="btnZoomIn" type="button" title="放大">+</button>
+            <button id="btnZoomOut" type="button" title="縮小">−</button>
+            <button id="btnZoomReset" type="button" title="重置全球視角">⟲</button>
+          </div>
+
+          <!-- Legend -->
+          <div class="map-legend">
+            <span><i class="dot dot-ref"></i>基準首都</span>
+            <span><i class="dot dot-day"></i>白晝</span>
+            <span><i class="dot dot-dusk"></i>晨昏</span>
+            <span><i class="dot dot-night"></i>夜晚</span>
+          </div>
+        </div>
+
+        <!-- Map Footer & Interactive Time-Travel Scrubber -->
+        <div class="time-scrubber-bar">
+          <div class="scrubber-top">
+            <div class="scrubber-title">
+              <span>時間模擬器</span>
+              <strong class="mono" id="sliderTimeLabel">12:00</strong>
+              <span class="cursor-geo mono" id="mapCursorReadout">滑鼠移至地圖探索各國首都即時時間・滾輪可縮放</span>
+            </div>
+            <div class="scrubber-presets">
+              <button class="preset-btn active" id="btnLiveNow" type="button">● 回到現在</button>
+              <button class="preset-btn" id="btnPlus1h" type="button">+1 小時</button>
+              <button class="preset-btn" id="btnPlus3h" type="button">+3 小時</button>
+              <button class="preset-btn" id="btnSummerSolstice" type="button">☀️ 夏至 6/21</button>
+              <button class="preset-btn" id="btnWinterSolstice" type="button">❄️ 冬至 12/21</button>
+            </div>
+          </div>
+
+          <div class="scrubber-inputs">
+            <input type="date" id="datePicker" class="date-input mono" aria-label="模擬日期" />
+            <div class="slider-wrap">
+              <input
+                type="range"
+                id="timeSlider"
+                min="0"
+                max="1425"
+                step="15"
+                value="720"
+                aria-label="基準首都模擬時間滑桿"
+              />
+              <div class="slider-ticks mono">
+                <span>00:00</span>
+                <span>06:00</span>
+                <span>12:00</span>
+                <span>18:00</span>
+                <span>23:45</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar: Searchable 46-Capital Directory -->
+      <aside class="panel directory-panel">
+        <div class="panel-header">
+          <div>
+            <h2>全球首都目錄</h2>
+            <p class="panel-sub">點選加入比較看板，或點擊城市聚焦地圖</p>
+          </div>
+          <span class="count-badge mono" id="directoryCount">48 / 48</span>
+        </div>
+
+        <div class="directory-controls">
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="搜尋首都、國家或 UTC+8..."
+              autocomplete="off"
+            />
+          </div>
+          <select id="sortSelect" class="sort-select" aria-label="排序方式">
+            <option value="offset-desc">時區：東 → 西</option>
+            <option value="offset-asc">時區：西 → 東</option>
+            <option value="name">名稱排序</option>
+          </select>
+        </div>
+
+        <div class="region-tabs" id="regionTabs" role="tablist"></div>
+
+        <div class="directory-list" id="directoryList"></div>
+      </aside>
+    </section>
+
+    <!-- Pinned Capitals Analog + Digital Comparison Deck -->
+    <section class="panel deck-panel">
+      <div class="panel-header">
+        <div>
+          <h2>釘選首都即時對照看板</h2>
+          <p class="panel-sub">整合類比指針錶盤、自動夏令時間 (DST) 判斷與基準時差對照</p>
+        </div>
+        <span class="count-badge mono" id="pinnedCountBadge">6 座城市</span>
+      </div>
+
+      <div class="cards-grid" id="pinnedCardsGrid"></div>
+    </section>
+
+    <!-- 24-Hour Cross-Timezone Meeting Planner -->
+    <section class="panel meeting-panel">
+      <div class="panel-header meeting-header">
+        <div>
+          <h2>跨國會議黃金時段矩陣 (24H)</h2>
+          <p class="panel-sub" id="meetingOverlapSummary">正在計算最佳重疊時段...</p>
+        </div>
+
+        <div class="meeting-actions">
+          <div class="tier-legend">
+            <span><i class="swatch swatch-work"></i>辦公 09–18</span>
+            <span><i class="swatch swatch-flex"></i>彈性 07–09 / 18–22</span>
+            <span><i class="swatch swatch-sleep"></i>深夜 22–07</span>
+          </div>
+          <button class="primary-btn" id="btnCopyMeeting" type="button">📋 複製會議時間摘要</button>
+        </div>
+      </div>
+
+      <div class="meeting-matrix-wrap" id="meetingMatrix"></div>
+    </section>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Inlined Self-Contained Application Bundle -->
+  <script>
+/* === data\capitals.js === */
+/**
+ * Curated dataset of 46 major world capitals with accurate IANA timezone identifiers,
+ * geographic coordinates, regional grouping, and cultural metadata.
+ */
+window.WORLD_CAPITALS = [
+  // East & Southeast Asia
+  {
+    id: 'taipei',
+    nameZh: '台北',
+    nameEn: 'Taipei',
+    countryZh: '台灣',
+    countryEn: 'Taiwan',
+    code: 'TW',
+    region: 'asia',
+    tz: 'Asia/Taipei',
+    lat: 25.033,
+    lon: 121.5654,
+    note: '台北 101・東亞科技樞紐',
+    defaultPinned: true
+  },
+  {
+    id: 'tokyo',
+    nameZh: '東京',
+    nameEn: 'Tokyo',
+    countryZh: '日本',
+    countryEn: 'Japan',
+    code: 'JP',
+    region: 'asia',
+    tz: 'Asia/Tokyo',
+    lat: 35.6762,
+    lon: 139.6503,
+    note: '東京鐵塔・亞洲金融重鎮',
+    defaultPinned: true
+  },
+  {
+    id: 'seoul',
+    nameZh: '首爾',
+    nameEn: 'Seoul',
+    countryZh: '南韓',
+    countryEn: 'South Korea',
+    code: 'KR',
+    region: 'asia',
+    tz: 'Asia/Seoul',
+    lat: 37.5665,
+    lon: 126.978,
+    note: '景福宮・漢江都會圈',
+    defaultPinned: false
+  },
+  {
+    id: 'beijing',
+    nameZh: '北京',
+    nameEn: 'Beijing',
+    countryZh: '中國',
+    countryEn: 'China',
+    code: 'CN',
+    region: 'asia',
+    tz: 'Asia/Shanghai',
+    lat: 39.9042,
+    lon: 116.4074,
+    note: '故宮紫禁城・全國統一東八區',
+    defaultPinned: false
+  },
+  {
+    id: 'singapore',
+    nameZh: '新加坡',
+    nameEn: 'Singapore',
+    countryZh: '新加坡',
+    countryEn: 'Singapore',
+    code: 'SG',
+    region: 'asia',
+    tz: 'Asia/Singapore',
+    lat: 1.3521,
+    lon: 103.8198,
+    note: '濱海灣・赤道花園城市',
+    defaultPinned: false
+  },
+  {
+    id: 'bangkok',
+    nameZh: '曼谷',
+    nameEn: 'Bangkok',
+    countryZh: '泰國',
+    countryEn: 'Thailand',
+    code: 'TH',
+    region: 'asia',
+    tz: 'Asia/Bangkok',
+    lat: 13.7563,
+    lon: 100.5018,
+    note: '大皇宮・中南半島門戶',
+    defaultPinned: false
+  },
+  {
+    id: 'hanoi',
+    nameZh: '河內',
+    nameEn: 'Hanoi',
+    countryZh: '越南',
+    countryEn: 'Vietnam',
+    code: 'VN',
+    region: 'asia',
+    tz: 'Asia/Ho_Chi_Minh',
+    lat: 21.0285,
+    lon: 105.8542,
+    note: '還劍湖・千年古都',
+    defaultPinned: false
+  },
+  {
+    id: 'kuala-lumpur',
+    nameZh: '吉隆坡',
+    nameEn: 'Kuala Lumpur',
+    countryZh: '馬來西亞',
+    countryEn: 'Malaysia',
+    code: 'MY',
+    region: 'asia',
+    tz: 'Asia/Kuala_Lumpur',
+    lat: 3.139,
+    lon: 101.6869,
+    note: '雙子星塔・東南亞商貿中心',
+    defaultPinned: false
+  },
+  {
+    id: 'manila',
+    nameZh: '馬尼拉',
+    nameEn: 'Manila',
+    countryZh: '菲律賓',
+    countryEn: 'Philippines',
+    code: 'PH',
+    region: 'asia',
+    tz: 'Asia/Manila',
+    lat: 14.5995,
+    lon: 120.9842,
+    note: '馬尼拉灣・群島之都',
+    defaultPinned: false
+  },
+  {
+    id: 'jakarta',
+    nameZh: '雅加達',
+    nameEn: 'Jakarta',
+    countryZh: '印尼',
+    countryEn: 'Indonesia',
+    code: 'ID',
+    region: 'asia',
+    tz: 'Asia/Jakarta',
+    lat: -6.2088,
+    lon: 106.8456,
+    note: '爪哇島西北・東南亞最大都會',
+    defaultPinned: false
+  },
+  {
+    id: 'new-delhi',
+    nameZh: '新德里',
+    nameEn: 'New Delhi',
+    countryZh: '印度',
+    countryEn: 'India',
+    code: 'IN',
+    region: 'asia',
+    tz: 'Asia/Kolkata',
+    lat: 28.6139,
+    lon: 77.209,
+    note: '印度門・半小時時區 (UTC+5:30)',
+    defaultPinned: false
+  },
+  {
+    id: 'kathmandu',
+    nameZh: '加德滿都',
+    nameEn: 'Kathmandu',
+    countryZh: '尼泊爾',
+    countryEn: 'Nepal',
+    code: 'NP',
+    region: 'asia',
+    tz: 'Asia/Kathmandu',
+    lat: 27.7172,
+    lon: 85.324,
+    note: '喜馬拉雅山谷・少見 45 分鐘時區',
+    defaultPinned: false
+  },
+  {
+    id: 'islamabad',
+    nameZh: '伊斯蘭馬巴德',
+    nameEn: 'Islamabad',
+    countryZh: '巴基斯坦',
+    countryEn: 'Pakistan',
+    code: 'PK',
+    region: 'asia',
+    tz: 'Asia/Karachi',
+    lat: 33.6844,
+    lon: 73.0479,
+    note: '費薩爾清真寺・南亞規劃首都',
+    defaultPinned: false
+  },
+
+  // Middle East
+  {
+    id: 'abu-dhabi',
+    nameZh: '阿布達比',
+    nameEn: 'Abu Dhabi',
+    countryZh: '阿聯酋',
+    countryEn: 'UAE',
+    code: 'AE',
+    region: 'middle-east',
+    tz: 'Asia/Dubai',
+    lat: 24.4539,
+    lon: 54.3773,
+    note: '謝赫扎耶德大清真寺・波斯灣明珠',
+    defaultPinned: false
+  },
+  {
+    id: 'riyadh',
+    nameZh: '利雅德',
+    nameEn: 'Riyadh',
+    countryZh: '沙烏地阿拉伯',
+    countryEn: 'Saudi Arabia',
+    code: 'SA',
+    region: 'middle-east',
+    tz: 'Asia/Riyadh',
+    lat: 24.7136,
+    lon: 46.6753,
+    note: '王國中心・阿拉伯半島心臟',
+    defaultPinned: false
+  },
+  {
+    id: 'doha',
+    nameZh: '杜哈',
+    nameEn: 'Doha',
+    countryZh: '卡達',
+    countryEn: 'Qatar',
+    code: 'QA',
+    region: 'middle-east',
+    tz: 'Asia/Qatar',
+    lat: 25.2854,
+    lon: 51.531,
+    note: '伊斯蘭藝術博物館・波斯灣樞紐',
+    defaultPinned: false
+  },
+  {
+    id: 'jerusalem',
+    nameZh: '耶路撒冷',
+    nameEn: 'Jerusalem',
+    countryZh: '以色列',
+    countryEn: 'Israel',
+    code: 'IL',
+    region: 'middle-east',
+    tz: 'Asia/Jerusalem',
+    lat: 31.7683,
+    lon: 35.2137,
+    note: '古城聖地・採行夏令時間',
+    defaultPinned: false
+  },
+  {
+    id: 'ankara',
+    nameZh: '安卡拉',
+    nameEn: 'Ankara',
+    countryZh: '土耳其',
+    countryEn: 'Turkey',
+    code: 'TR',
+    region: 'middle-east',
+    tz: 'Europe/Istanbul',
+    lat: 39.9334,
+    lon: 32.8597,
+    note: '安納托利亞高原・歐亞橋樑',
+    defaultPinned: false
+  },
+  {
+    id: 'tehran',
+    nameZh: '德黑蘭',
+    nameEn: 'Tehran',
+    countryZh: '伊朗',
+    countryEn: 'Iran',
+    code: 'IR',
+    region: 'middle-east',
+    tz: 'Asia/Tehran',
+    lat: 35.6892,
+    lon: 51.389,
+    note: '阿扎迪塔・半小時時區 (UTC+3:30)',
+    defaultPinned: false
+  },
+
+  // Europe
+  {
+    id: 'london',
+    nameZh: '倫敦',
+    nameEn: 'London',
+    countryZh: '英國',
+    countryEn: 'United Kingdom',
+    code: 'GB',
+    region: 'europe',
+    tz: 'Europe/London',
+    lat: 51.5074,
+    lon: -0.1278,
+    note: '格林威治本初子午線・世界時間基準',
+    defaultPinned: true
+  },
+  {
+    id: 'paris',
+    nameZh: '巴黎',
+    nameEn: 'Paris',
+    countryZh: '法國',
+    countryEn: 'France',
+    code: 'FR',
+    region: 'europe',
+    tz: 'Europe/Paris',
+    lat: 48.8566,
+    lon: 2.3522,
+    note: '艾菲爾鐵塔・中歐時間 (CET/CEST)',
+    defaultPinned: true
+  },
+  {
+    id: 'berlin',
+    nameZh: '柏林',
+    nameEn: 'Berlin',
+    countryZh: '德國',
+    countryEn: 'Germany',
+    code: 'DE',
+    region: 'europe',
+    tz: 'Europe/Berlin',
+    lat: 52.52,
+    lon: 13.405,
+    note: '布蘭登堡門・歐洲中樞',
+    defaultPinned: false
+  },
+  {
+    id: 'rome',
+    nameZh: '羅馬',
+    nameEn: 'Rome',
+    countryZh: '義大利',
+    countryEn: 'Italy',
+    code: 'IT',
+    region: 'europe',
+    tz: 'Europe/Rome',
+    lat: 41.9028,
+    lon: 12.4964,
+    note: '羅馬競技場・永恆之城',
+    defaultPinned: false
+  },
+  {
+    id: 'madrid',
+    nameZh: '馬德里',
+    nameEn: 'Madrid',
+    countryZh: '西班牙',
+    countryEn: 'Spain',
+    code: 'ES',
+    region: 'europe',
+    tz: 'Europe/Madrid',
+    lat: 40.4168,
+    lon: -3.7038,
+    note: '伊比利亞高原・西歐日照最晚首都',
+    defaultPinned: false
+  },
+  {
+    id: 'amsterdam',
+    nameZh: '阿姆斯特丹',
+    nameEn: 'Amsterdam',
+    countryZh: '荷蘭',
+    countryEn: 'Netherlands',
+    code: 'NL',
+    region: 'europe',
+    tz: 'Europe/Amsterdam',
+    lat: 52.3676,
+    lon: 4.9041,
+    note: '運河之都・歐洲科技門戶',
+    defaultPinned: false
+  },
+  {
+    id: 'bern',
+    nameZh: '伯恩',
+    nameEn: 'Bern',
+    countryZh: '瑞士',
+    countryEn: 'Switzerland',
+    code: 'CH',
+    region: 'europe',
+    tz: 'Europe/Zurich',
+    lat: 46.948,
+    lon: 7.4474,
+    note: '鐘塔老城・阿爾卑斯聯邦之都',
+    defaultPinned: false
+  },
+  {
+    id: 'vienna',
+    nameZh: '維也納',
+    nameEn: 'Vienna',
+    countryZh: '奧地利',
+    countryEn: 'Austria',
+    code: 'AT',
+    region: 'europe',
+    tz: 'Europe/Vienna',
+    lat: 48.2082,
+    lon: 16.3738,
+    note: '多瑙河畔・古典音樂之都',
+    defaultPinned: false
+  },
+  {
+    id: 'stockholm',
+    nameZh: '斯德哥爾摩',
+    nameEn: 'Stockholm',
+    countryZh: '瑞典',
+    countryEn: 'Sweden',
+    code: 'SE',
+    region: 'europe',
+    tz: 'Europe/Stockholm',
+    lat: 59.3293,
+    lon: 18.0686,
+    note: '北歐群島・夏季極長白晝',
+    defaultPinned: false
+  },
+  {
+    id: 'athens',
+    nameZh: '雅典',
+    nameEn: 'Athens',
+    countryZh: '希臘',
+    countryEn: 'Greece',
+    code: 'GR',
+    region: 'europe',
+    tz: 'Europe/Athens',
+    lat: 37.9838,
+    lon: 23.7275,
+    note: '帕德嫩神殿・東歐時間 (EET/EEST)',
+    defaultPinned: false
+  },
+  {
+    id: 'warsaw',
+    nameZh: '華沙',
+    nameEn: 'Warsaw',
+    countryZh: '波蘭',
+    countryEn: 'Poland',
+    code: 'PL',
+    region: 'europe',
+    tz: 'Europe/Warsaw',
+    lat: 52.2297,
+    lon: 21.0122,
+    note: '維斯瓦河畔・中東歐重鎮',
+    defaultPinned: false
+  },
+  {
+    id: 'kyiv',
+    nameZh: '基輔',
+    nameEn: 'Kyiv',
+    countryZh: '烏克蘭',
+    countryEn: 'Ukraine',
+    code: 'UA',
+    region: 'europe',
+    tz: 'Europe/Kyiv',
+    lat: 50.4501,
+    lon: 30.5234,
+    note: '第聶伯河畔・東歐歷史名城',
+    defaultPinned: false
+  },
+  {
+    id: 'moscow',
+    nameZh: '莫斯科',
+    nameEn: 'Moscow',
+    countryZh: '俄羅斯',
+    countryEn: 'Russia',
+    code: 'RU',
+    region: 'europe',
+    tz: 'Europe/Moscow',
+    lat: 55.7558,
+    lon: 37.6173,
+    note: '紅場克里姆林宮・全年固定 UTC+3',
+    defaultPinned: false
+  },
+  {
+    id: 'reykjavik',
+    nameZh: '雷克雅維克',
+    nameEn: 'Reykjavik',
+    countryZh: '冰島',
+    countryEn: 'Iceland',
+    code: 'IS',
+    region: 'europe',
+    tz: 'Atlantic/Reykjavik',
+    lat: 64.1466,
+    lon: -21.9426,
+    note: '世界最北首都・全年固定 UTC+0',
+    defaultPinned: false
+  },
+
+  // Americas
+  {
+    id: 'washington',
+    nameZh: '華盛頓特區',
+    nameEn: 'Washington, D.C.',
+    countryZh: '美國',
+    countryEn: 'United States',
+    code: 'US',
+    region: 'americas',
+    tz: 'America/New_York',
+    lat: 38.9072,
+    lon: -77.0369,
+    note: '國會大廈・美東時間 (EST/EDT)',
+    defaultPinned: true
+  },
+  {
+    id: 'ottawa',
+    nameZh: '渥太華',
+    nameEn: 'Ottawa',
+    countryZh: '加拿大',
+    countryEn: 'Canada',
+    code: 'CA',
+    region: 'americas',
+    tz: 'America/Toronto',
+    lat: 45.4215,
+    lon: -75.6972,
+    note: '國會山莊・北美楓葉之都',
+    defaultPinned: false
+  },
+  {
+    id: 'mexico-city',
+    nameZh: '墨西哥城',
+    nameEn: 'Mexico City',
+    countryZh: '墨西哥',
+    countryEn: 'Mexico',
+    code: 'MX',
+    region: 'americas',
+    tz: 'America/Mexico_City',
+    lat: 19.4326,
+    lon: -99.1332,
+    note: '阿茲特克高原・西語美洲樞紐',
+    defaultPinned: false
+  },
+  {
+    id: 'brasilia',
+    nameZh: '巴西利亞',
+    nameEn: 'Brasília',
+    countryZh: '巴西',
+    countryEn: 'Brazil',
+    code: 'BR',
+    region: 'americas',
+    tz: 'America/Sao_Paulo',
+    lat: -15.7975,
+    lon: -47.8919,
+    note: '現代主義建築之都・南美中心',
+    defaultPinned: false
+  },
+  {
+    id: 'buenos-aires',
+    nameZh: '布宜諾斯艾利斯',
+    nameEn: 'Buenos Aires',
+    countryZh: '阿根廷',
+    countryEn: 'Argentina',
+    code: 'AR',
+    region: 'americas',
+    tz: 'America/Argentina/Buenos_Aires',
+    lat: -34.6037,
+    lon: -58.3816,
+    note: '拉普拉塔河畔・南美巴黎',
+    defaultPinned: false
+  },
+  {
+    id: 'santiago',
+    nameZh: '聖地牙哥',
+    nameEn: 'Santiago',
+    countryZh: '智利',
+    countryEn: 'Chile',
+    code: 'CL',
+    region: 'americas',
+    tz: 'America/Santiago',
+    lat: -33.4489,
+    lon: -70.6693,
+    note: '安地斯山麓・南半球夏令時間',
+    defaultPinned: false
+  },
+  {
+    id: 'bogota',
+    nameZh: '波哥大',
+    nameEn: 'Bogotá',
+    countryZh: '哥倫比亞',
+    countryEn: 'Colombia',
+    code: 'CO',
+    region: 'americas',
+    tz: 'America/Bogota',
+    lat: 4.711,
+    lon: -74.0721,
+    note: '安地斯高原・全年固定 UTC-5',
+    defaultPinned: false
+  },
+  {
+    id: 'lima',
+    nameZh: '利馬',
+    nameEn: 'Lima',
+    countryZh: '秘魯',
+    countryEn: 'Peru',
+    code: 'PE',
+    region: 'americas',
+    tz: 'America/Lima',
+    lat: -12.0464,
+    lon: -77.0428,
+    note: '太平洋岸古都・全年固定 UTC-5',
+    defaultPinned: false
+  },
+
+  // Oceania
+  {
+    id: 'canberra',
+    nameZh: '坎培拉',
+    nameEn: 'Canberra',
+    countryZh: '澳洲',
+    countryEn: 'Australia',
+    code: 'AU',
+    region: 'oceania',
+    tz: 'Australia/Sydney',
+    lat: -35.2809,
+    lon: 149.13,
+    note: '國會山丘・南半球夏令時間',
+    defaultPinned: true
+  },
+  {
+    id: 'wellington',
+    nameZh: '威靈頓',
+    nameEn: 'Wellington',
+    countryZh: '紐西蘭',
+    countryEn: 'New Zealand',
+    code: 'NZ',
+    region: 'oceania',
+    tz: 'Pacific/Auckland',
+    lat: -41.2865,
+    lon: 174.7762,
+    note: '世界最南端首都・最早迎接日出之一',
+    defaultPinned: false
+  },
+
+  // Africa
+  {
+    id: 'cairo',
+    nameZh: '開羅',
+    nameEn: 'Cairo',
+    countryZh: '埃及',
+    countryEn: 'Egypt',
+    code: 'EG',
+    region: 'africa',
+    tz: 'Africa/Cairo',
+    lat: 30.0444,
+    lon: 31.2357,
+    note: '吉薩金字塔・尼羅河三角洲',
+    defaultPinned: false
+  },
+  {
+    id: 'nairobi',
+    nameZh: '奈洛比',
+    nameEn: 'Nairobi',
+    countryZh: '肯亞',
+    countryEn: 'Kenya',
+    code: 'KE',
+    region: 'africa',
+    tz: 'Africa/Nairobi',
+    lat: -1.2921,
+    lon: 36.8219,
+    note: '東非高原・全年固定 UTC+3',
+    defaultPinned: false
+  },
+  {
+    id: 'pretoria',
+    nameZh: '普勒托利亞',
+    nameEn: 'Pretoria',
+    countryZh: '南非',
+    countryEn: 'South Africa',
+    code: 'ZA',
+    region: 'africa',
+    tz: 'Africa/Johannesburg',
+    lat: -25.7479,
+    lon: 28.2293,
+    note: '紫薇之城・南非行政首都',
+    defaultPinned: false
+  },
+  {
+    id: 'rabat',
+    nameZh: '拉巴特',
+    nameEn: 'Rabat',
+    countryZh: '摩洛哥',
+    countryEn: 'Morocco',
+    code: 'MA',
+    region: 'africa',
+    tz: 'Africa/Casablanca',
+    lat: 34.0209,
+    lon: -6.8416,
+    note: '大西洋岸・北非門戶',
+    defaultPinned: false
+  },
+  {
+    id: 'abuja',
+    nameZh: '阿布賈',
+    nameEn: 'Abuja',
+    countryZh: '奈及利亞',
+    countryEn: 'Nigeria',
+    code: 'NG',
+    region: 'africa',
+    tz: 'Africa/Lagos',
+    lat: 9.0765,
+    lon: 7.3986,
+    note: '阿索岩・西非時間 (WAT)',
+    defaultPinned: false
+  }
+];
+
+window.REGION_META = {
+  all: { label: '全球首都', short: '全部', center: [15, 10], zoom: 1 },
+  asia: { label: '亞太地區', short: '亞洲', center: [22, 108], zoom: 1.9 },
+  europe: { label: '歐洲地區', short: '歐洲', center: [50, 14], zoom: 2.3 },
+  americas: { label: '美洲地區', short: '美洲', center: [10, -78], zoom: 1.6 },
+  'middle-east': { label: '中東地區', short: '中東', center: [29, 44], zoom: 2.5 },
+  oceania: { label: '大洋洲', short: '大洋洲', center: [-28, 148], zoom: 2.2 },
+  africa: { label: '非洲地區', short: '非洲', center: [4, 20], zoom: 1.8 }
+};
+
+
+/* === data\worldMap.js === */
+/**
+ * Simplified Natural-Earth style world landmass polygons in [lon, lat] degrees.
+ * Self-contained for 100% offline & instant canvas rendering with accurate geography.
+ */
+window.WORLD_LANDMASSES = [
+  // North & Central America
+  [
+    [-168, 66], [-162, 70], [-156, 71], [-141, 70], [-130, 70], [-122, 69],
+    [-110, 68], [-95, 69], [-83, 66], [-80, 62], [-90, 63], [-94, 58],
+    [-82, 55], [-79, 52], [-77, 56], [-78, 62], [-66, 60], [-61, 53],
+    [-55, 52], [-53, 47], [-60, 46], [-66, 44], [-70, 42], [-74, 40],
+    [-75, 35], [-81, 31], [-80, 25], [-82, 25], [-83, 29], [-89, 30],
+    [-97, 26], [-96, 19], [-90, 21], [-87, 21], [-88, 16], [-83, 15],
+    [-83, 10], [-78, 8], [-77, 8], [-80, 7], [-85, 10], [-92, 14],
+    [-105, 20], [-110, 24], [-114, 31], [-111, 24], [-110, 23], [-117, 32],
+    [-121, 35], [-124, 40], [-125, 48], [-131, 54], [-138, 59], [-148, 61],
+    [-152, 59], [-162, 55], [-166, 60], [-161, 63], [-166, 65]
+  ],
+  // Greenland
+  [
+    [-44, 60], [-36, 65], [-22, 70], [-18, 76], [-12, 81], [-30, 83],
+    [-52, 82], [-68, 77], [-56, 73], [-52, 66], [-50, 62]
+  ],
+  // Baffin Island
+  [
+    [-85, 73], [-75, 72], [-64, 67], [-66, 62], [-74, 64], [-78, 68], [-85, 70]
+  ],
+  // Victoria Island
+  [
+    [-118, 72], [-104, 72], [-102, 69], [-114, 69]
+  ],
+  // Cuba
+  [
+    [-85, 22], [-80, 23], [-74, 20], [-77, 20], [-82, 22]
+  ],
+  // Hispaniola
+  [
+    [-74, 19], [-68, 18.5], [-70, 18], [-74, 18]
+  ],
+  // South America
+  [
+    [-78, 9], [-75, 11], [-71, 12], [-62, 10], [-52, 5], [-49, 0],
+    [-41, -3], [-35, -6], [-35, -9], [-39, -15], [-41, -22], [-48, -26],
+    [-53, -34], [-58, -38], [-65, -43], [-68, -52], [-66, -55], [-71, -55],
+    [-75, -50], [-74, -42], [-72, -35], [-71, -24], [-71, -18], [-77, -12],
+    [-81, -5], [-80, 0], [-78, 4]
+  ],
+  // Iceland
+  [
+    [-24, 65.5], [-16, 66], [-13.5, 65], [-19, 63.5], [-23, 64]
+  ],
+  // Great Britain
+  [
+    [-5.5, 50], [1.5, 51], [1.7, 53], [-1, 55], [-2, 58], [-5, 58.5],
+    [-6, 56], [-4, 54], [-5, 51.5]
+  ],
+  // Ireland
+  [
+    [-10, 52], [-6, 52.3], [-5.8, 55], [-9.5, 54.5]
+  ],
+  // Mainland Europe & Asia (Eurasia)
+  [
+    [-9, 37], [-9, 43], [-2, 43.5], [-4.5, 48], [2, 51], [5, 53],
+    [8.5, 54], [8.5, 57], [10.5, 57.5], [11, 54.5], [14, 54], [19, 54.5],
+    [21, 56], [24, 59], [28, 60], [21, 61], [21, 65], [25, 65.5],
+    [19, 60], [16, 56], [13, 55.5], [11, 59], [6, 59], [5, 62],
+    [10, 64], [16, 69], [28, 71], [32, 69], [40, 67], [44, 67],
+    [52, 68], [60, 70], [72, 72], [85, 74], [104, 77], [114, 74],
+    [126, 73], [140, 72], [160, 70], [179.5, 67], [179.5, 65],
+    [176, 62], [164, 60], [161, 55], [157, 51], [156, 56], [160, 60],
+    [142, 59], [136, 55], [141, 52], [135, 44], [131, 42.5], [129, 35],
+    [126, 35], [126, 38], [124, 40], [121, 39], [122, 41], [118, 39],
+    [122, 37], [120, 35], [122, 31], [121, 28], [119, 25], [114, 22],
+    [108, 21.5], [106, 20], [109, 13], [105, 9], [101, 13.5], [100, 9],
+    [103.5, 1.3], [101, 3], [99, 8], [97, 16], [94, 16], [91, 22],
+    [87, 21.5], [81, 16], [80, 10], [77.5, 8], [73, 19], [69, 23],
+    [66, 25], [60, 25], [56, 27], [50, 30], [51, 25], [56, 25],
+    [59, 22], [53, 16], [44, 12.5], [40, 19], [35, 29], [33, 31],
+    [35.5, 34], [36, 36.8], [30, 36.5], [27, 38], [26, 40], [23, 38],
+    [20, 39.5], [14, 45.5], [13, 44], [18, 40], [16, 38], [12, 42],
+    [9, 44.5], [5, 43.3], [3, 42], [0, 39], [-5.5, 36]
+  ],
+  // Sicily
+  [
+    [12.5, 38], [15.5, 38.2], [15, 36.7], [12.5, 37.5]
+  ],
+  // Sardinia
+  [
+    [8.3, 41], [9.8, 41], [9.6, 39], [8.4, 39]
+  ],
+  // Sri Lanka
+  [
+    [80, 9.7], [81.8, 7.5], [80.6, 6], [79.8, 7.5]
+  ],
+  // Taiwan
+  [
+    [121.6, 25.3], [122, 24.5], [121.2, 22.8], [120.8, 21.9], [120.1, 23], [120.7, 24.5]
+  ],
+  // Japan - Honshu
+  [
+    [131, 34], [135, 34.5], [137, 34.5], [140.5, 35.5], [142, 39.5],
+    [141, 41.3], [140, 40], [139, 38], [136.5, 37], [133, 35.5]
+  ],
+  // Japan - Hokkaido
+  [
+    [140, 42], [143, 42], [145.5, 43.3], [144, 44.5], [141.7, 45.4], [140.5, 43]
+  ],
+  // Japan - Kyushu
+  [
+    [129.8, 33.5], [131.8, 33.2], [131, 31.2], [130, 31.5]
+  ],
+  // Philippines - Luzon
+  [
+    [120, 18.5], [122.4, 18], [122.5, 14.5], [124, 13], [121, 13.7], [120, 15.5]
+  ],
+  // Philippines - Mindanao
+  [
+    [122, 7], [125.5, 9.5], [126.5, 7], [125, 5.7], [123.5, 7.3]
+  ],
+  // Sumatra
+  [
+    [95.3, 5.5], [99, 3.5], [103.5, 0], [106, -5.8], [103.5, -5], [99, 0], [95.5, 4]
+  ],
+  // Java
+  [
+    [105.5, -6], [110, -6.7], [114.5, -8.3], [113.5, -8.5], [108, -7.7], [105.5, -6.8]
+  ],
+  // Borneo
+  [
+    [109, 1.5], [113, 3.5], [117, 6.8], [119, 4.5], [117.5, 0.5], [116, -3.7], [111, -3], [109, -1]
+  ],
+  // Sulawesi
+  [
+    [119, -5], [120.5, -1], [124.8, 1.5], [121, 0.5], [122.5, -4], [120, -5]
+  ],
+  // New Guinea
+  [
+    [131, -1.5], [136, -2], [141, -2.5], [147, -6], [150.5, -10], [147, -9.5],
+    [143, -8.5], [138, -7.5], [134, -4]
+  ],
+  // Australia
+  [
+    [114, -22], [122, -17], [129, -14], [136, -12], [137, -15], [141, -16],
+    [142.5, -11], [146, -18], [151, -23], [153.5, -28], [151, -34], [149.5, -37.5],
+    [144, -38.5], [138, -35.5], [135, -34], [129, -31.8], [122, -34], [115, -34.3],
+    [114, -27]
+  ],
+  // Tasmania
+  [
+    [144.8, -41], [148.2, -41], [147.5, -43.4], [145.5, -42.8]
+  ],
+  // New Zealand - North Island
+  [
+    [173, -34.5], [176, -37.5], [178.4, -37.7], [177, -40], [175, -41.4], [174, -39.2], [174.5, -37]
+  ],
+  // New Zealand - South Island
+  [
+    [172.8, -40.7], [174.2, -41.5], [171, -45.5], [168.5, -46.6], [166.5, -45.8], [170, -43]
+  ],
+  // Africa
+  [
+    [-5.5, 35.8], [3, 36.8], [10.5, 37], [11.5, 33], [16, 31], [20, 32.5],
+    [25, 31.5], [32.5, 31.2], [35, 26], [38, 20], [43, 12], [51, 11.8],
+    [49, 6], [42, 0], [40, -6], [40.5, -15], [35, -20], [33, -26],
+    [28, -33], [20, -34.8], [18.4, -34], [15, -26], [12, -17], [13, -8],
+    [9.5, -1], [9, 4], [4, 5], [-3, 5], [-8, 4.5], [-13, 9],
+    [-17.4, 14.7], [-16, 20], [-13, 27], [-9.5, 31], [-7, 34]
+  ],
+  // Madagascar
+  [
+    [49.3, -12], [50.2, -16], [47, -25], [44, -25], [44.2, -20], [47, -15]
+  ],
+  // Antarctica (trimmed cleanly above -84)
+  [
+    [-180, -75], [-140, -74], [-100, -72], [-62, -64], [-56, -65], [-58, -73],
+    [-25, -75], [0, -70], [35, -69], [70, -68], [110, -66], [145, -67],
+    [170, -72], [180, -75], [180, -85], [-180, -85]
+  ]
+];
+
+
+/* === js\timeEngine.js === */
+/**
+ * Precision Timezone Engine powered by standard IANA Intl.DateTimeFormat API.
+ * Handles fractional UTC offsets (+5:30, +5:45), Northern & Southern Hemisphere DST,
+ * relative day comparisons, and cross-timezone meeting overlap scoring.
+ */
+window.TimeEngine = (function () {
+  const formatterCache = new Map();
+
+  function getPartsFormatter(tz) {
+    if (!formatterCache.has(tz)) {
+      formatterCache.set(
+        tz,
+        new Intl.DateTimeFormat('en-US', {
+          timeZone: tz,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23'
+        })
+      );
+    }
+    return formatterCache.get(tz);
+  }
+
+  function getDateParts(date, tz) {
+    const parts = getPartsFormatter(tz).formatToParts(date);
+    const map = {};
+    for (const p of parts) {
+      if (p.type !== 'literal') map[p.type] = parseInt(p.value, 10);
+    }
+    // Guard against hour 24 edge case in older engines
+    const hour = map.hour === 24 ? 0 : map.hour;
+    return {
+      year: map.year,
+      month: map.month,
+      day: map.day,
+      hour,
+      minute: map.minute,
+      second: map.second
+    };
+  }
+
+  /**
+   * Exact UTC offset in minutes (e.g. Taipei => +480, New Delhi => +330, Washington EST => -300)
+   */
+  function getOffsetMinutes(date, tz) {
+    const p = getDateParts(date, tz);
+    const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+    // Align milliseconds to whole second of input date
+    const baseSec = Math.floor(date.getTime() / 1000) * 1000;
+    return Math.round((asUtc - baseSec) / 60000);
+  }
+
+  function formatUtcOffset(offsetMinutes) {
+    const sign = offsetMinutes >= 0 ? '+' : '-';
+    const abs = Math.abs(offsetMinutes);
+    const hrs = Math.floor(abs / 60);
+    const mins = abs % 60;
+    if (mins === 0) return `UTC${sign}${hrs}`;
+    return `UTC${sign}${hrs}:${String(mins).padStart(2, '0')}`;
+  }
+
+  /**
+   * Detects whether DST (Daylight Saving Time) is active for `tz` at `date`.
+   * Works accurately for both Northern and Southern hemispheres.
+   */
+  function isDSTActive(date, tz) {
+    const year = date.getUTCFullYear();
+    const janOffset = getOffsetMinutes(new Date(Date.UTC(year, 0, 1, 12, 0, 0)), tz);
+    const julOffset = getOffsetMinutes(new Date(Date.UTC(year, 6, 1, 12, 0, 0)), tz);
+    if (janOffset === julOffset) return false;
+    const standardOffset = Math.min(janOffset, julOffset);
+    return getOffsetMinutes(date, tz) > standardOffset;
+  }
+
+  function getTzAbbrev(date, tz) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        timeZoneName: 'short'
+      }).formatToParts(date);
+      const tzPart = parts.find((p) => p.type === 'timeZoneName');
+      return tzPart ? tzPart.value : '';
+    } catch {
+      return '';
+    }
+  }
+
+  function getWeekdayZh(date, tz) {
+    try {
+      return new Intl.DateTimeFormat('zh-TW', {
+        timeZone: tz,
+        weekday: 'short'
+      }).format(date);
+    } catch {
+      return '';
+    }
+  }
+
+  function getShortTime(date, tz, use12h = false) {
+    const p = getDateParts(date, tz);
+    if (!use12h) {
+      return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
+    }
+    const suffix = p.hour >= 12 ? 'PM' : 'AM';
+    const h12 = p.hour % 12 === 0 ? 12 : p.hour % 12;
+    return `${h12}:${String(p.minute).padStart(2, '0')} ${suffix}`;
+  }
+
+  function formatFullTime(date, tz, use12h = false) {
+    const p = getDateParts(date, tz);
+    const min = String(p.minute).padStart(2, '0');
+    const sec = String(p.second).padStart(2, '0');
+    if (!use12h) {
+      return {
+        main: `${String(p.hour).padStart(2, '0')}:${min}`,
+        sec,
+        period: ''
+      };
+    }
+    const period = p.hour >= 12 ? 'PM' : 'AM';
+    const h12 = p.hour % 12 === 0 ? 12 : p.hour % 12;
+    return {
+      main: `${String(h12).padStart(2, '0')}:${min}`,
+      sec,
+      period
+    };
+  }
+
+  function getDayPhase(hour) {
+    if (hour >= 5 && hour < 8) return { label: '清晨', icon: '🌅', tier: 'dawn', isDay: true };
+    if (hour >= 8 && hour < 12) return { label: '上午', icon: '☀️', tier: 'day', isDay: true };
+    if (hour >= 12 && hour < 17) return { label: '午後', icon: '🌤️', tier: 'day', isDay: true };
+    if (hour >= 17 && hour < 20) return { label: '傍晚', icon: '🌇', tier: 'dusk', isDay: false };
+    if (hour >= 20 && hour < 23) return { label: '夜晚', icon: '🌙', tier: 'night', isDay: false };
+    return { label: '深夜', icon: '✨', tier: 'night', isDay: false };
+  }
+
+  function getWorkTier(hour) {
+    if (hour >= 9 && hour < 18) return 'work';
+    if ((hour >= 7 && hour < 9) || (hour >= 18 && hour < 22)) return 'flex';
+    return 'sleep';
+  }
+
+  /**
+   * Calendar day difference between `tz` and `refTz` at `date` (-1, 0, +1)
+   */
+  function getRelativeDay(date, tz, refTz) {
+    const a = getDateParts(date, tz);
+    const b = getDateParts(date, refTz);
+    const dayA = Date.UTC(a.year, a.month - 1, a.day);
+    const dayB = Date.UTC(b.year, b.month - 1, b.day);
+    const diffDays = Math.round((dayA - dayB) / 86400000);
+    if (diffDays === 0) return { diff: 0, label: '今天' };
+    if (diffDays === 1) return { diff: 1, label: '明天' };
+    if (diffDays === -1) return { diff: -1, label: '昨天' };
+    return { diff: diffDays, label: diffDays > 0 ? `+${diffDays}天` : `${diffDays}天` };
+  }
+
+  /**
+   * Formats offset difference relative to reference city in Traditional Chinese.
+   */
+  function formatDiffFromRef(offsetMin, refOffsetMin, refNameZh) {
+    const diffMin = offsetMin - refOffsetMin;
+    if (diffMin === 0) return `與${refNameZh}同調`;
+    const signWord = diffMin > 0 ? '快' : '慢';
+    const abs = Math.abs(diffMin);
+    const hrs = Math.floor(abs / 60);
+    const mins = abs % 60;
+    if (mins === 0) return `比${refNameZh}${signWord} ${hrs} 小時`;
+    if (hrs === 0) return `比${refNameZh}${signWord} ${mins} 分鐘`;
+    return `比${refNameZh}${signWord} ${hrs} 小時 ${mins} 分`;
+  }
+
+  /**
+   * Convert a wall-clock date string ("YYYY-MM-DD") and minute-of-day (0..1439)
+   * in a specific IANA timezone to an accurate UTC Date object.
+   */
+  function wallClockToDate(dateStr, totalMinutes, tz) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const hrs = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+
+    // Initial guess treating wall clock as UTC
+    let guess = new Date(Date.UTC(y, m - 1, d, hrs, mins, 0));
+    // Two-pass convergence handles DST boundaries cleanly
+    for (let i = 0; i < 2; i++) {
+      const offset = getOffsetMinutes(guess, tz);
+      guess = new Date(Date.UTC(y, m - 1, d, hrs, mins, 0) - offset * 60000);
+    }
+    return guess;
+  }
+
+  /**
+   * Full snapshot of a capital at `date` relative to `refCapital`.
+   */
+  function getCapitalSnapshot(capital, date, refCapital, use12h = false) {
+    const parts = getDateParts(date, capital.tz);
+    const offsetMin = getOffsetMinutes(date, capital.tz);
+    const refOffsetMin = getOffsetMinutes(date, refCapital.tz);
+    const dst = isDSTActive(date, capital.tz);
+    const time = formatFullTime(date, capital.tz, use12h);
+    const weekday = getWeekdayZh(date, capital.tz);
+    const dateLabel = `${parts.month}/${parts.day} (${weekday.replace('週', '')})`;
+    const isoDate = `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+    const relDay = getRelativeDay(date, capital.tz, refCapital.tz);
+    const phase = getDayPhase(parts.hour);
+    const workTier = getWorkTier(parts.hour);
+    const diffText =
+      capital.id === refCapital.id
+        ? '目前基準首都'
+        : formatDiffFromRef(offsetMin, refOffsetMin, refCapital.nameZh);
+
+    return {
+      parts,
+      offsetMin,
+      utcLabel: formatUtcOffset(offsetMin),
+      tzAbbrev: getTzAbbrev(date, capital.tz),
+      dst,
+      time,
+      weekday,
+      dateLabel,
+      isoDate,
+      relDay,
+      phase,
+      workTier,
+      diffText
+    };
+  }
+
+  /**
+   * Computes a 24-hour meeting overlap matrix anchored to the reference city's calendar day.
+   */
+  function computeMeetingMatrix(date, refCapital, pinnedCapitals) {
+    const refParts = getDateParts(date, refCapital.tz);
+    const refDateStr = `${refParts.year}-${String(refParts.month).padStart(2, '0')}-${String(refParts.day).padStart(2, '0')}`;
+
+    const slots = [];
+    for (let h = 0; h < 24; h++) {
+      const slotDate = wallClockToDate(refDateStr, h * 60, refCapital.tz);
+      let workCount = 0;
+      let awakeCount = 0;
+      const cityHours = pinnedCapitals.map((cap) => {
+        const p = getDateParts(slotDate, cap.tz);
+        const tier = getWorkTier(p.hour);
+        if (tier === 'work') workCount++;
+        if (tier !== 'sleep') awakeCount++;
+        const rel = getRelativeDay(slotDate, cap.tz, refCapital.tz);
+        return {
+          id: cap.id,
+          hour: p.hour,
+          minute: p.minute,
+          tier,
+          dayShift: rel.diff
+        };
+      });
+
+      const total = pinnedCapitals.length || 1;
+      const quality =
+        workCount === total
+          ? 'ideal'
+          : awakeCount === total
+          ? 'good'
+          : awakeCount >= Math.ceil(total * 0.7)
+          ? 'fair'
+          : 'poor';
+
+      slots.push({
+        refHour: h,
+        date: slotDate,
+        cityHours,
+        workCount,
+        awakeCount,
+        quality
+      });
+    }
+
+    return {
+      refDateStr,
+      currentRefHour: refParts.hour,
+      slots
+    };
+  }
+
+  return {
+    getDateParts,
+    getOffsetMinutes,
+    formatUtcOffset,
+    isDSTActive,
+    getTzAbbrev,
+    getShortTime,
+    formatFullTime,
+    getDayPhase,
+    getWorkTier,
+    getRelativeDay,
+    formatDiffFromRef,
+    wallClockToDate,
+    getCapitalSnapshot,
+    computeMeetingMatrix
+  };
+})();
+
+
+/* === js\mapRenderer.js === */
+/**
+ * Interactive HTML5 Canvas World Map Renderer with:
+ * - Accurate real-time Solar Subsolar Point & Day/Night Terminator curve
+ * - 24 UTC timezone bands & geographic graticule
+ * - Smooth zoom/pan & animated region focus
+ * - Hit-testing for capital pins & hover tooltips
+ */
+class WorldMapRenderer {
+  constructor(canvas, options = {}) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.capitals = options.capitals || [];
+    this.landmasses = options.landmasses || [];
+    this.onHover = options.onHover || (() => {});
+    this.onSelect = options.onSelect || (() => {});
+    this.onCursorGeo = options.onCursorGeo || (() => {});
+
+    this.state = {
+      date: new Date(),
+      referenceId: 'taipei',
+      pinnedIds: new Set(),
+      selectedId: null,
+      hoveredId: null,
+      activeRegion: 'all',
+      showTerminator: true,
+      showTzBands: true,
+      showLabels: true,
+      theme: 'dark',
+      zoom: 1,
+      targetZoom: 1,
+      centerLon: 12,
+      centerLat: 16,
+      targetCenterLon: 12,
+      targetCenterLat: 16
+    };
+
+    this.isDragging = false;
+    this.dragMoved = false;
+    this.lastPointer = { x: 0, y: 0 };
+    this.width = 0;
+    this.height = 0;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.pulsePhase = 0;
+    this.animFrame = null;
+
+    this._bindEvents();
+    this.resize();
+    this._startLoop();
+  }
+
+  setState(patch) {
+    Object.assign(this.state, patch);
+  }
+
+  focusLocation(lat, lon, zoom = 2.4) {
+    this.state.targetCenterLat = Math.max(-55, Math.min(65, lat));
+    this.state.targetCenterLon = Math.max(-180, Math.min(180, lon));
+    this.state.targetZoom = Math.max(1, Math.min(4.5, zoom));
+  }
+
+  resetView() {
+    this.state.targetCenterLat = 16;
+    this.state.targetCenterLon = 12;
+    this.state.targetZoom = 1;
+  }
+
+  zoomBy(factor) {
+    const next = Math.max(1, Math.min(4.5, this.state.targetZoom * factor));
+    this.state.targetZoom = next;
+    if (next <= 1.02) {
+      this.state.targetCenterLat = 16;
+      this.state.targetCenterLon = 12;
+    }
+  }
+
+  resize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.width = Math.max(320, Math.floor(rect.width));
+    this.height = Math.max(240, Math.floor(rect.height));
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.canvas.style.width = `${this.width}px`;
+    this.canvas.style.height = `${this.height}px`;
+    this.render();
+  }
+
+  /**
+   * Project geographic [lon, lat] to canvas pixel [x, y]
+   * Equirectangular projection framed cleanly from lat [-62, 82]
+   */
+  project(lon, lat) {
+    const zoom = this.state.zoom;
+    const minLat = -62;
+    const maxLat = 82;
+    const latSpan = maxLat - minLat;
+
+    // Base normalized [0..1]
+    const normX = (lon + 180) / 360;
+    const normY = (maxLat - lat) / latSpan;
+
+    const centerNormX = (this.state.centerLon + 180) / 360;
+    const centerNormY = (maxLat - this.state.centerLat) / latSpan;
+
+    const mapW = this.width * zoom;
+    const mapH = this.height * zoom;
+
+    const x = (normX - centerNormX) * mapW + this.width / 2;
+    const y = (normY - centerNormY) * mapH + this.height / 2;
+    return [x, y];
+  }
+
+  unproject(x, y) {
+    const zoom = this.state.zoom;
+    const minLat = -62;
+    const maxLat = 82;
+    const latSpan = maxLat - minLat;
+
+    const centerNormX = (this.state.centerLon + 180) / 360;
+    const centerNormY = (maxLat - this.state.centerLat) / latSpan;
+
+    const mapW = this.width * zoom;
+    const mapH = this.height * zoom;
+
+    const normX = (x - this.width / 2) / mapW + centerNormX;
+    const normY = (y - this.height / 2) / mapH + centerNormY;
+
+    const lon = normX * 360 - 180;
+    const lat = maxLat - normY * latSpan;
+    return [lon, lat];
+  }
+
+  /**
+   * Astronomical solar position (subsolar latitude & longitude) for a given UTC Date.
+   */
+  getSolarPosition(date) {
+    const startOfYear = Date.UTC(date.getUTCFullYear(), 0, 1);
+    const dayOfYear = (date.getTime() - startOfYear) / 86400000 + 1;
+    const gamma = (2 * Math.PI / 365) * (dayOfYear - 1 + (date.getUTCHours() - 12) / 24);
+
+    // Solar declination in radians
+    const declRad =
+      0.006918 -
+      0.399912 * Math.cos(gamma) +
+      0.070257 * Math.sin(gamma) -
+      0.006758 * Math.cos(2 * gamma) +
+      0.000907 * Math.sin(2 * gamma) -
+      0.002697 * Math.cos(3 * gamma) +
+      0.00148 * Math.sin(3 * gamma);
+
+    // Equation of time in minutes
+    const eqTime =
+      229.18 *
+      (0.000075 +
+        0.001868 * Math.cos(gamma) -
+        0.032077 * Math.sin(gamma) -
+        0.014615 * Math.cos(2 * gamma) -
+        0.040849 * Math.sin(2 * gamma));
+
+    const utcMinutes =
+      date.getUTCHours() * 60 +
+      date.getUTCMinutes() +
+      date.getUTCSeconds() / 60;
+
+    let subsolarLon = 180 - ((utcMinutes + eqTime) / 4);
+    while (subsolarLon > 180) subsolarLon -= 360;
+    while (subsolarLon < -180) subsolarLon += 360;
+
+    const subsolarLat = (declRad * 180) / Math.PI;
+    return { lat: subsolarLat, lon: subsolarLon, declRad };
+  }
+
+  /**
+   * Solar altitude angle (degrees) at a geographic point [lat, lon]
+   */
+  getSolarAltitude(lat, lon, solar) {
+    const phi = (lat * Math.PI) / 180;
+    const delta = solar.declRad;
+    const h = ((lon - solar.lon) * Math.PI) / 180;
+    const sinAlt = Math.sin(phi) * Math.sin(delta) + Math.cos(phi) * Math.cos(delta) * Math.cos(h);
+    return (Math.asin(Math.max(-1, Math.min(1, sinAlt))) * 180) / Math.PI;
+  }
+
+  _getPalette() {
+    if (this.state.theme === 'light') {
+      return {
+        oceanTop: '#dbeafe',
+        oceanBottom: '#e0f2fe',
+        tzBandAlt: 'rgba(15, 23, 42, 0.035)',
+        tzBandHighlight: 'rgba(2, 132, 199, 0.14)',
+        grid: 'rgba(15, 23, 42, 0.09)',
+        equator: 'rgba(14, 116, 144, 0.25)',
+        landFill: '#f8fafc',
+        landStroke: '#94a3b8',
+        nightFill: 'rgba(15, 23, 42, 0.34)',
+        twilightFill: 'rgba(30, 58, 138, 0.14)',
+        terminatorLine: 'rgba(245, 158, 11, 0.72)',
+        axisText: 'rgba(30, 41, 59, 0.65)',
+        labelBg: 'rgba(255, 255, 255, 0.88)',
+        labelBorder: 'rgba(148, 163, 184, 0.5)',
+        labelText: '#0f172a',
+        refLabelBg: 'rgba(14, 165, 233, 0.94)',
+        refLabelText: '#ffffff'
+      };
+    }
+    return {
+      oceanTop: '#070d1a',
+      oceanBottom: '#0b1629',
+      tzBandAlt: 'rgba(148, 163, 184, 0.032)',
+      tzBandHighlight: 'rgba(56, 189, 248, 0.12)',
+      grid: 'rgba(148, 163, 184, 0.085)',
+      equator: 'rgba(56, 189, 248, 0.24)',
+      landFill: '#18263d',
+      landStroke: '#334e75',
+      nightFill: 'rgba(2, 6, 16, 0.54)',
+      twilightFill: 'rgba(15, 23, 62, 0.22)',
+      terminatorLine: 'rgba(251, 191, 36, 0.62)',
+      axisText: 'rgba(148, 163, 184, 0.7)',
+      labelBg: 'rgba(9, 15, 28, 0.86)',
+      labelBorder: 'rgba(56, 189, 248, 0.35)',
+      labelText: '#e2e8f0',
+      refLabelBg: 'rgba(14, 165, 233, 0.92)',
+      refLabelText: '#03121e'
+    };
+  }
+
+  _startLoop() {
+    const tick = () => {
+      // Smoothly interpolate zoom and center
+      const ease = 0.14;
+      this.state.zoom += (this.state.targetZoom - this.state.zoom) * ease;
+      this.state.centerLon += (this.state.targetCenterLon - this.state.centerLon) * ease;
+      this.state.centerLat += (this.state.targetCenterLat - this.state.centerLat) * ease;
+
+      // Clamp pan bounds gently when zoomed
+      const halfSpanLon = 180 / this.state.zoom;
+      const maxLonOffset = Math.max(0, 180 - halfSpanLon);
+      this.state.centerLon = Math.max(-maxLonOffset, Math.min(maxLonOffset, this.state.centerLon));
+      this.state.targetCenterLon = Math.max(-maxLonOffset, Math.min(maxLonOffset, this.state.targetCenterLon));
+
+      this.pulsePhase = (this.pulsePhase + 0.035) % (Math.PI * 2);
+      this.render();
+      this.animFrame = requestAnimationFrame(tick);
+    };
+    this.animFrame = requestAnimationFrame(tick);
+  }
+
+  render() {
+    const ctx = this.ctx;
+    const w = this.width;
+    const h = this.height;
+    if (!w || !h) return;
+
+    const palette = this._getPalette();
+    const solar = this.getSolarPosition(this.state.date);
+
+    ctx.save();
+    ctx.scale(this.dpr, this.dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Ocean Gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, palette.oceanTop);
+    bgGrad.addColorStop(1, palette.oceanBottom);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Timezone vertical bands (every 15 degrees = 1 hour)
+    if (this.state.showTzBands) {
+      this._drawTimezoneBands(ctx, palette);
+    }
+
+    // 3. Geographic Graticule
+    this._drawGraticule(ctx, palette);
+
+    // 4. World Landmasses
+    this._drawLandmasses(ctx, palette);
+
+    // 5. Day/Night Solar Terminator & Subsolar Sun/Moon
+    if (this.state.showTerminator) {
+      this._drawTerminator(ctx, solar, palette);
+    }
+
+    // 6. Capital Markers & Smart Labels
+    this._drawCapitals(ctx, solar, palette);
+
+    // 7. Bottom UTC Scale Strip
+    if (this.state.showTzBands) {
+      this._drawUtcAxisLabels(ctx, palette);
+    }
+
+    ctx.restore();
+  }
+
+  _drawTimezoneBands(ctx, palette) {
+    const highlightCap = this.capitals.find(
+      (c) => c.id === (this.state.hoveredId || this.state.selectedId || this.state.referenceId)
+    );
+    const highlightBand = highlightCap ? Math.round(highlightCap.lon / 15) : null;
+
+    for (let offset = -12; offset <= 12; offset++) {
+      const lonStart = Math.max(-180, offset * 15 - 7.5);
+      const lonEnd = Math.min(180, offset * 15 + 7.5);
+      const [x1] = this.project(lonStart, 0);
+      const [x2] = this.project(lonEnd, 0);
+
+      if (x2 < 0 || x1 > this.width) continue;
+
+      if (highlightBand === offset) {
+        ctx.fillStyle = palette.tzBandHighlight;
+        ctx.fillRect(x1, 0, x2 - x1, this.height);
+      } else if (Math.abs(offset) % 2 === 1) {
+        ctx.fillStyle = palette.tzBandAlt;
+        ctx.fillRect(x1, 0, x2 - x1, this.height);
+      }
+    }
+  }
+
+  _drawUtcAxisLabels(ctx, palette) {
+    ctx.save();
+    ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+
+    const step = this.state.zoom >= 1.5 ? 1 : 2;
+    for (let offset = -11; offset <= 12; offset += step) {
+      const [x] = this.project(offset * 15, 0);
+      if (x < 24 || x > this.width - 24) continue;
+      const label = offset === 0 ? 'UTC' : offset > 0 ? `+${offset}` : `${offset}`;
+      ctx.fillStyle = palette.axisText;
+      ctx.fillText(label, x, this.height - 6);
+    }
+    ctx.restore();
+  }
+
+  _drawGraticule(ctx, palette) {
+    ctx.save();
+    ctx.lineWidth = 1;
+
+    // Parallels
+    const lats = [-60, -30, 0, 30, 60];
+    lats.forEach((lat) => {
+      const [, y] = this.project(0, lat);
+      if (y < 0 || y > this.height) return;
+      ctx.beginPath();
+      ctx.strokeStyle = lat === 0 ? palette.equator : palette.grid;
+      ctx.setLineDash(lat === 0 ? [5, 5] : []);
+      ctx.moveTo(0, y);
+      ctx.lineTo(this.width, y);
+      ctx.stroke();
+    });
+
+    // Tropics
+    [23.44, -23.44].forEach((lat) => {
+      const [, y] = this.project(0, lat);
+      if (y < 0 || y > this.height) return;
+      ctx.beginPath();
+      ctx.strokeStyle = palette.grid;
+      ctx.setLineDash([2, 6]);
+      ctx.moveTo(0, y);
+      ctx.lineTo(this.width, y);
+      ctx.stroke();
+    });
+
+    // Meridians every 30 deg
+    ctx.setLineDash([]);
+    for (let lon = -150; lon <= 180; lon += 30) {
+      const [x] = this.project(lon, 0);
+      if (x < 0 || x > this.width) continue;
+      ctx.beginPath();
+      ctx.strokeStyle = lon === 0 ? palette.equator : palette.grid;
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, this.height);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  _drawLandmasses(ctx, palette) {
+    ctx.save();
+    ctx.fillStyle = palette.landFill;
+    ctx.strokeStyle = palette.landStroke;
+    ctx.lineWidth = Math.max(0.8, 0.9 * Math.sqrt(this.state.zoom));
+    ctx.lineJoin = 'round';
+
+    for (let i = 0; i < this.landmasses.length; i++) {
+      const poly = this.landmasses[i];
+      if (!poly || poly.length < 3) continue;
+      ctx.beginPath();
+      for (let j = 0; j < poly.length; j++) {
+        const [x, y] = this.project(poly[j][0], poly[j][1]);
+        if (j === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Draws atmospheric twilight + night shadow polygon using spherical trigonometry.
+   */
+  _drawTerminator(ctx, solar, palette) {
+    const decl = Math.abs(solar.declRad) < 0.002 ? 0.002 : solar.declRad;
+    const isNorthSummer = decl > 0;
+    const poleLat = isNorthSummer ? -85 : 85;
+
+    const buildCurve = (altOffsetDeg = 0) => {
+      const pts = [];
+      const altRad = (altOffsetDeg * Math.PI) / 180;
+      for (let lon = -180; lon <= 180; lon += 2) {
+        const h = ((lon - solar.lon) * Math.PI) / 180;
+        // Exact horizon curve for alt=0; shifted slightly for twilight band
+        let latRad = Math.atan(-Math.cos(h) / Math.tan(decl));
+        if (altOffsetDeg !== 0) {
+          latRad += isNorthSummer ? altRad : -altRad;
+        }
+        const lat = Math.max(-84, Math.min(84, (latRad * 180) / Math.PI));
+        pts.push([lon, lat]);
+      }
+      return pts;
+    };
+
+    const drawNightPolygon = (curvePts, fillStyle) => {
+      ctx.save();
+      ctx.beginPath();
+      const [startX, startY] = this.project(curvePts[0][0], curvePts[0][1]);
+      ctx.moveTo(startX, startY);
+      for (let i = 1; i < curvePts.length; i++) {
+        const [x, y] = this.project(curvePts[i][0], curvePts[i][1]);
+        ctx.lineTo(x, y);
+      }
+      const [rightPoleX, rightPoleY] = this.project(180, poleLat);
+      const [leftPoleX, leftPoleY] = this.project(-180, poleLat);
+      ctx.lineTo(rightPoleX, rightPoleY);
+      ctx.lineTo(leftPoleX, leftPoleY);
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      ctx.restore();
+    };
+
+    // Twilight layer (-4 deg) & Deep Night layer (-10 deg)
+    const civilCurve = buildCurve(0);
+    const deepCurve = buildCurve(-7);
+
+    drawNightPolygon(civilCurve, palette.twilightFill);
+    drawNightPolygon(deepCurve, palette.nightFill);
+
+    // Golden terminator horizon stroke
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < civilCurve.length; i++) {
+      const [x, y] = this.project(civilCurve[i][0], civilCurve[i][1]);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = palette.terminatorLine;
+    ctx.lineWidth = 1.6;
+    ctx.shadowColor = 'rgba(251, 191, 36, 0.45)';
+    ctx.shadowBlur = 8;
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw Subsolar Sun marker
+    const [sunX, sunY] = this.project(solar.lon, solar.lat);
+    if (sunX > -40 && sunX < this.width + 40 && sunY > -40 && sunY < this.height + 40) {
+      ctx.save();
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, 26);
+      sunGlow.addColorStop(0, 'rgba(253, 224, 71, 0.95)');
+      sunGlow.addColorStop(0.3, 'rgba(251, 191, 36, 0.45)');
+      sunGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(sunX, sunY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw Antipodal Moon marker
+    let moonLon = solar.lon + 180;
+    if (moonLon > 180) moonLon -= 360;
+    const moonLat = -solar.lat;
+    const [moonX, moonY] = this.project(moonLon, moonLat);
+    if (moonX > -30 && moonX < this.width + 30 && moonY > -30 && moonY < this.height + 30) {
+      ctx.save();
+      const moonGlow = ctx.createRadialGradient(moonX, moonY, 1, moonX, moonY, 16);
+      moonGlow.addColorStop(0, 'rgba(148, 163, 184, 0.45)');
+      moonGlow.addColorStop(1, 'rgba(148, 163, 184, 0)');
+      ctx.fillStyle = moonGlow;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crescent cutout
+      ctx.fillStyle = this.state.theme === 'light' ? '#334155' : '#050b16';
+      ctx.beginPath();
+      ctx.arc(moonX + 2.1, moonY - 1.2, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  _drawCapitals(ctx, solar, palette) {
+    const pinnedSet = this.state.pinnedIds;
+    const refId = this.state.referenceId;
+    const hoveredId = this.state.hoveredId;
+    const selectedId = this.state.selectedId;
+    const activeRegion = this.state.activeRegion;
+
+    // Sort so unpinned draw first, then pinned, then reference/hovered on top
+    const ordered = [...this.capitals].sort((a, b) => {
+      const score = (c) =>
+        (c.id === hoveredId ? 100 : 0) +
+        (c.id === refId ? 50 : 0) +
+        (c.id === selectedId ? 30 : 0) +
+        (pinnedSet.has(c.id) ? 10 : 0);
+      return score(a) - score(b);
+    });
+
+    const labelBoxes = [];
+
+    for (const cap of ordered) {
+      const [x, y] = this.project(cap.lon, cap.lat);
+      if (x < -20 || x > this.width + 20 || y < -20 || y > this.height + 20) continue;
+
+      const isRef = cap.id === refId;
+      const isPinned = pinnedSet.has(cap.id);
+      const isHovered = cap.id === hoveredId;
+      const isSelected = cap.id === selectedId;
+      const inRegion = activeRegion === 'all' || cap.region === activeRegion;
+
+      const alt = this.getSolarAltitude(cap.lat, cap.lon, solar);
+      // Day / Twilight / Night dot color
+      let dotColor = alt > 2 ? '#fbbf24' : alt > -8 ? '#fb7185' : '#60a5fa';
+      if (isRef) dotColor = '#38bdf8';
+
+      ctx.save();
+      ctx.globalAlpha = inRegion || isPinned || isRef || isHovered ? 1 : 0.35;
+
+      // Pulse ring for reference or hovered city
+      if (isRef || isHovered || isSelected) {
+        const pulse = Math.sin(this.pulsePhase) * 0.5 + 0.5;
+        const rOuter = (isRef ? 10 : 9) + pulse * 6;
+        ctx.beginPath();
+        ctx.arc(x, y, rOuter, 0, Math.PI * 2);
+        ctx.strokeStyle = isRef ? 'rgba(56, 189, 248, 0.6)' : 'rgba(251, 191, 36, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+
+      // Soft halo for pinned cities
+      if (isPinned || isRef) {
+        ctx.beginPath();
+        ctx.arc(x, y, isRef ? 8 : 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = isRef ? 'rgba(56, 189, 248, 0.25)' : 'rgba(251, 191, 36, 0.2)';
+        ctx.fill();
+      }
+
+      // Core pin circle
+      const radius = isRef ? 4.8 : isPinned || isHovered ? 4 : 2.8;
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = dotColor;
+      ctx.fill();
+
+      if (isRef || isPinned || isHovered) {
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = this.state.theme === 'light' ? '#ffffff' : '#020617';
+        ctx.stroke();
+      }
+
+      // Smart label rendering for pinned, reference, hovered, or zoomed-in capitals
+      const shouldShowLabel =
+        this.state.showLabels &&
+        (isRef || isPinned || isHovered || (this.state.zoom >= 1.8 && inRegion));
+
+      if (shouldShowLabel) {
+        this._drawPinLabel(ctx, cap, x, y, isRef, isHovered, palette, labelBoxes);
+      }
+
+      ctx.restore();
+    }
+  }
+
+  _drawPinLabel(ctx, cap, x, y, isRef, isHovered, palette, labelBoxes) {
+    const timeStr = window.TimeEngine
+      ? window.TimeEngine.getShortTime(this.state.date, cap.tz)
+      : '';
+    const text = isRef || isHovered ? `${cap.nameZh} ${timeStr}` : cap.nameZh;
+
+    ctx.font = isRef || isHovered
+      ? '600 11px "Noto Sans TC", system-ui, sans-serif'
+      : '500 10.5px "Noto Sans TC", system-ui, sans-serif';
+    const textW = ctx.measureText(text).width;
+    const padX = 6;
+    const boxW = textW + padX * 2;
+    const boxH = 18;
+
+    // Candidate placements: top, right, bottom, left
+    const candidates = [
+      { bx: x - boxW / 2, by: y - boxH - 8 },
+      { bx: x + 9, by: y - boxH / 2 },
+      { bx: x - boxW / 2, by: y + 9 },
+      { bx: x - boxW - 9, by: y - boxH / 2 }
+    ];
+
+    let chosen = null;
+    for (const cand of candidates) {
+      if (cand.bx < 4 || cand.bx + boxW > this.width - 4 || cand.by < 4 || cand.by + boxH > this.height - 20) {
+        continue;
+      }
+      const overlaps = labelBoxes.some(
+        (b) =>
+          !(
+            cand.bx + boxW + 2 < b.x ||
+            cand.bx > b.x + b.w + 2 ||
+            cand.by + boxH + 2 < b.y ||
+            cand.by > b.y + b.h + 2
+          )
+      );
+      if (!overlaps) {
+        chosen = cand;
+        break;
+      }
+    }
+
+    if (!chosen) {
+      if (!isRef && !isHovered) return; // Skip colliding non-priority label
+      chosen = candidates[0];
+    }
+
+    labelBoxes.push({ x: chosen.bx, y: chosen.by, w: boxW, h: boxH });
+
+    ctx.save();
+    ctx.beginPath();
+    this._roundRect(ctx, chosen.bx, chosen.by, boxW, boxH, 5);
+    ctx.fillStyle = isRef ? palette.refLabelBg : palette.labelBg;
+    ctx.fill();
+    ctx.strokeStyle = isRef ? 'rgba(255,255,255,0.4)' : palette.labelBorder;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = isRef ? palette.refLabelText : palette.labelText;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, chosen.bx + padX, chosen.by + boxH / 2 + 0.5);
+    ctx.restore();
+  }
+
+  _roundRect(ctx, x, y, w, h, r) {
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  _hitTest(px, py) {
+    let best = null;
+    let bestDist = 18; // generous touch/click target
+    for (const cap of this.capitals) {
+      const [cx, cy] = this.project(cap.lon, cap.lat);
+      const dist = Math.hypot(cx - px, cy - py);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { capital: cap, x: cx, y: cy };
+      }
+    }
+    return best;
+  }
+
+  _bindEvents() {
+    window.addEventListener('resize', () => this.resize());
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      this.isDragging = true;
+      this.dragMoved = false;
+      this.lastPointer = { x: e.clientX, y: e.clientY };
+      this.canvas.setPointerCapture(e.pointerId);
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      if (this.isDragging) {
+        const dx = e.clientX - this.lastPointer.x;
+        const dy = e.clientY - this.lastPointer.y;
+        if (Math.hypot(dx, dy) > 3) {
+          this.dragMoved = true;
+        }
+        this.lastPointer = { x: e.clientX, y: e.clientY };
+
+        if (this.state.zoom > 1.02) {
+          const dLon = (-dx / (this.width * this.state.zoom)) * 360;
+          const dLat = (dy / (this.height * this.state.zoom)) * 144;
+          this.state.targetCenterLon = Math.max(-180, Math.min(180, this.state.targetCenterLon + dLon));
+          this.state.targetCenterLat = Math.max(-55, Math.min(65, this.state.targetCenterLat + dLat));
+          this.state.centerLon = this.state.targetCenterLon;
+          this.state.centerLat = this.state.targetCenterLat;
+        }
+        return;
+      }
+
+      const [lon, lat] = this.unproject(px, py);
+      this.onCursorGeo({ lon, lat });
+
+      const hit = this._hitTest(px, py);
+      const hitId = hit ? hit.capital.id : null;
+      this.canvas.style.cursor = hit ? 'pointer' : this.state.zoom > 1.05 ? 'grab' : 'crosshair';
+
+      if (hitId !== this.state.hoveredId || hit) {
+        this.state.hoveredId = hitId;
+        this.onHover(hit ? { ...hit, clientX: e.clientX, clientY: e.clientY, rect } : null);
+      }
+    });
+
+    this.canvas.addEventListener('pointerup', (e) => {
+      if (!this.dragMoved) {
+        const rect = this.canvas.getBoundingClientRect();
+        const hit = this._hitTest(e.clientX - rect.left, e.clientY - rect.top);
+        if (hit) {
+          this.onSelect(hit.capital);
+        }
+      }
+      this.isDragging = false;
+    });
+
+    this.canvas.addEventListener('pointerleave', () => {
+      this.isDragging = false;
+      this.state.hoveredId = null;
+      this.onHover(null);
+      this.onCursorGeo(null);
+    });
+
+    this.canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.22 : 0.82;
+        this.zoomBy(factor);
+      },
+      { passive: false }
+    );
+  }
+}
+
+window.WorldMapRenderer = WorldMapRenderer;
+
+
+/* === js\app.js === */
+/**
+ * Main interactive controller for the World Capital Timezones Studio.
+ */
+(function () {
+  const STORAGE_KEY = 'world_capital_tz_studio_v1';
+  const CAPITALS = window.WORLD_CAPITALS || [];
+  const REGIONS = window.REGION_META || {};
+  const TE = window.TimeEngine;
+
+  // --- Application State ---
+  const state = {
+    mode: 'live', // 'live' | 'simulate'
+    simulatedDate: new Date(),
+    referenceId: 'taipei',
+    pinnedIds: CAPITALS.filter((c) => c.defaultPinned).map((c) => c.id),
+    selectedId: 'taipei',
+    activeRegion: 'all',
+    searchQuery: '',
+    sortBy: 'offset-desc', // 'offset-desc' | 'offset-asc' | 'name'
+    use12h: false,
+    theme: 'dark',
+    showTerminator: true,
+    showTzBands: true,
+    showLabels: true
+  };
+
+  let mapRenderer = null;
+  let toastTimer = null;
+  let lastMeetingDayKey = '';
+
+  // --- Persistence ---
+  function loadSavedState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.referenceId && CAPITALS.some((c) => c.id === saved.referenceId)) {
+        state.referenceId = saved.referenceId;
+      }
+      if (Array.isArray(saved.pinnedIds) && saved.pinnedIds.length > 0) {
+        const valid = saved.pinnedIds.filter((id) => CAPITALS.some((c) => c.id === id));
+        if (valid.length > 0) state.pinnedIds = valid;
+      }
+      if (typeof saved.use12h === 'boolean') state.use12h = saved.use12h;
+      if (saved.theme === 'light' || saved.theme === 'dark') state.theme = saved.theme;
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          referenceId: state.referenceId,
+          pinnedIds: state.pinnedIds,
+          use12h: state.use12h,
+          theme: state.theme
+        })
+      );
+    } catch {
+      // Ignore storage failures
+    }
+  }
+
+  // --- Helpers ---
+  function getActiveDate() {
+    return state.mode === 'live' ? new Date() : state.simulatedDate;
+  }
+
+  function getCapital(id) {
+    return CAPITALS.find((c) => c.id === id) || CAPITALS[0];
+  }
+
+  function getPinnedCapitals() {
+    // Always put reference capital first if pinned, otherwise preserve order
+    const list = state.pinnedIds.map(getCapital).filter(Boolean);
+    list.sort((a, b) => {
+      if (a.id === state.referenceId) return -1;
+      if (b.id === state.referenceId) return 1;
+      return 0;
+    });
+    return list;
+  }
+
+  function showToast(message) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function countryBadgeHtml(code, size = 'md') {
+    const label = (code || 'GL').toUpperCase();
+    return `<span class="iso-badge iso-${size} mono" aria-hidden="true">${label}</span>`;
+  }
+
+  // --- SVG Analog Clock Template ---
+  function createAnalogClockSvg(id) {
+    const ticks = [];
+    for (let i = 0; i < 12; i++) {
+      const major = i % 3 === 0;
+      const angle = i * 30;
+      ticks.push(
+        `<line x1="32" y1="${major ? 5.5 : 6.5}" x2="32" y2="${major ? 10 : 8.5}"
+          class="clock-tick ${major ? 'major' : ''}" transform="rotate(${angle} 32 32)" />`
+      );
+    }
+    return `
+      <svg class="analog-clock" viewBox="0 0 64 64" data-clock-id="${id}" aria-hidden="true">
+        <circle cx="32" cy="32" r="29" class="clock-face" />
+        ${ticks.join('')}
+        <line x1="32" y1="32" x2="32" y2="17" class="hand hand-hour" />
+        <line x1="32" y1="32" x2="32" y2="11.5" class="hand hand-minute" />
+        <line x1="32" y1="36" x2="32" y2="10" class="hand hand-second" />
+        <circle cx="32" cy="32" r="2.3" class="clock-pivot" />
+      </svg>
+    `;
+  }
+
+  function updateAnalogClockElement(svgEl, parts, isDay) {
+    if (!svgEl) return;
+    svgEl.classList.toggle('is-day', isDay);
+    svgEl.classList.toggle('is-night', !isDay);
+
+    const secAngle = parts.second * 6;
+    const minAngle = parts.minute * 6 + parts.second * 0.1;
+    const hourAngle = (parts.hour % 12) * 30 + parts.minute * 0.5;
+
+    const hHand = svgEl.querySelector('.hand-hour');
+    const mHand = svgEl.querySelector('.hand-minute');
+    const sHand = svgEl.querySelector('.hand-second');
+    if (hHand) hHand.setAttribute('transform', `rotate(${hourAngle} 32 32)`);
+    if (mHand) mHand.setAttribute('transform', `rotate(${minAngle} 32 32)`);
+    if (sHand) sHand.setAttribute('transform', `rotate(${secAngle} 32 32)`);
+  }
+
+  // --- DOM Builders ---
+  function renderPinnedCards() {
+    const container = document.getElementById('pinnedCardsGrid');
+    const countBadge = document.getElementById('pinnedCountBadge');
+    const pinned = getPinnedCapitals();
+    const date = getActiveDate();
+    const refCap = getCapital(state.referenceId);
+
+    if (countBadge) countBadge.textContent = `${pinned.length} 座城市`;
+
+    container.innerHTML = pinned
+      .map((cap) => {
+        const snap = TE.getCapitalSnapshot(cap, date, refCap, state.use12h);
+        const isRef = cap.id === state.referenceId;
+        const badgeHtml = countryBadgeHtml(cap.code, 'lg');
+        return `
+          <article class="capital-card ${isRef ? 'is-reference' : ''} ${snap.phase.isDay ? 'theme-day' : 'theme-night'}" data-card-id="${cap.id}">
+            <div class="card-top">
+              <div class="card-title-group">
+                ${badgeHtml}
+                <div>
+                  <div class="card-name-row">
+                    <h3 class="card-name">${cap.nameZh}</h3>
+                    <span class="card-country">${cap.countryZh}</span>
+                    ${isRef ? '<span class="badge badge-ref">基準</span>' : ''}
+                  </div>
+                  <div class="card-sub">${cap.nameEn} · <span class="mono" data-field="utc">${snap.utcLabel}</span> <span class="badge badge-dst ${snap.dst ? '' : 'is-hidden'}" data-field="dst">DST 夏令</span></div>
+                </div>
+              </div>
+              <div class="card-actions">
+                <button class="icon-btn" data-action="focus" data-id="${cap.id}" title="在地圖聚焦">⌖</button>
+                ${
+                  !isRef
+                    ? `<button class="icon-btn" data-action="set-ref" data-id="${cap.id}" title="設為基準首都">★</button>`
+                    : ''
+                }
+                ${
+                  pinned.length > 1
+                    ? `<button class="icon-btn danger" data-action="unpin" data-id="${cap.id}" title="移除釘選">✕</button>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="clock-wrap">
+                ${createAnalogClockSvg(cap.id)}
+              </div>
+              <div class="time-readout">
+                <div class="digital-row">
+                  <span class="digital-main mono" data-field="time-main">${snap.time.main}</span>
+                  <span class="digital-sec mono" data-field="time-sec">:${snap.time.sec}</span>
+                  <span class="digital-period" data-field="time-period">${snap.time.period}</span>
+                </div>
+                <div class="date-row">
+                  <span data-field="date">${snap.dateLabel}</span>
+                  <span class="rel-day ${snap.relDay.diff !== 0 ? 'shifted' : ''}" data-field="rel-day">${snap.relDay.label}</span>
+                </div>
+                <div class="meta-row">
+                  <span class="phase-pill" data-field="phase">${snap.phase.icon} ${snap.phase.label}</span>
+                  <span class="diff-text" data-field="diff">${snap.diffText}</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-note">${cap.note}</div>
+          </article>
+        `;
+      })
+      .join('');
+
+    // Initialize analog hand positions immediately
+    pinned.forEach((cap) => {
+      const snap = TE.getCapitalSnapshot(cap, date, refCap, state.use12h);
+      const svg = container.querySelector(`svg[data-clock-id="${cap.id}"]`);
+      updateAnalogClockElement(svg, snap.parts, snap.phase.isDay);
+    });
+  }
+
+  /**
+   * Lightweight in-place update of clock values every tick (avoids DOM thrashing).
+   */
+  function updateLiveReadouts() {
+    const date = getActiveDate();
+    const refCap = getCapital(state.referenceId);
+
+    // 1. Header UTC & Reference live badge
+    const utcSnap = TE.getDateParts(date, 'UTC');
+    const utcHeader = document.getElementById('headerUtcClock');
+    if (utcHeader) {
+      utcHeader.textContent = `UTC ${String(utcSnap.hour).padStart(2, '0')}:${String(utcSnap.minute).padStart(2, '0')}:${String(utcSnap.second).padStart(2, '0')}`;
+    }
+
+    const refSnap = TE.getCapitalSnapshot(refCap, date, refCap, state.use12h);
+    const refReadout = document.getElementById('refTimeSummary');
+    if (refReadout) {
+      refReadout.textContent = `${refCap.nameZh} ${refSnap.time.main}:${refSnap.time.sec} ${refSnap.time.period} (${refSnap.utcLabel})`;
+    }
+
+    // 2. Sync time-travel slider controls when in Live mode
+    if (state.mode === 'live') {
+      const slider = document.getElementById('timeSlider');
+      const dateInput = document.getElementById('datePicker');
+      const sliderLabel = document.getElementById('sliderTimeLabel');
+      const totalMin = refSnap.parts.hour * 60 + refSnap.parts.minute;
+      if (slider) slider.value = String(Math.floor(totalMin / 15) * 15);
+      if (dateInput && dateInput.value !== refSnap.isoDate) {
+        dateInput.value = refSnap.isoDate;
+      }
+      if (sliderLabel) {
+        sliderLabel.textContent = `${String(refSnap.parts.hour).padStart(2, '0')}:${String(refSnap.parts.minute).padStart(2, '0')}`;
+      }
+    }
+
+    // 3. Update pinned cards in place
+    const cardsContainer = document.getElementById('pinnedCardsGrid');
+    const pinned = getPinnedCapitals();
+    pinned.forEach((cap) => {
+      const card = cardsContainer.querySelector(`[data-card-id="${cap.id}"]`);
+      if (!card) return;
+      const snap = TE.getCapitalSnapshot(cap, date, refCap, state.use12h);
+      card.classList.toggle('theme-day', snap.phase.isDay);
+      card.classList.toggle('theme-night', !snap.phase.isDay);
+
+      const q = (f) => card.querySelector(`[data-field="${f}"]`);
+      if (q('time-main')) q('time-main').textContent = snap.time.main;
+      if (q('time-sec')) q('time-sec').textContent = `:${snap.time.sec}`;
+      if (q('time-period')) q('time-period').textContent = snap.time.period;
+      if (q('date')) q('date').textContent = snap.dateLabel;
+      if (q('utc')) q('utc').textContent = snap.utcLabel;
+      const dstEl = q('dst');
+      if (dstEl) dstEl.classList.toggle('is-hidden', !snap.dst);
+      if (q('phase')) q('phase').textContent = `${snap.phase.icon} ${snap.phase.label}`;
+      if (q('diff')) q('diff').textContent = snap.diffText;
+      const relEl = q('rel-day');
+      if (relEl) {
+        relEl.textContent = snap.relDay.label;
+        relEl.classList.toggle('shifted', snap.relDay.diff !== 0);
+      }
+
+      const svg = card.querySelector(`svg[data-clock-id="${cap.id}"]`);
+      updateAnalogClockElement(svg, snap.parts, snap.phase.isDay);
+    });
+
+    // 4. Update directory live times, UTC offsets, and DST badges in place
+    document.querySelectorAll('#directoryList [data-dir-id]').forEach((row) => {
+      const cap = getCapital(row.getAttribute('data-dir-id'));
+      const snap = TE.getCapitalSnapshot(cap, date, refCap, state.use12h);
+      const tEl = row.querySelector('.dir-time');
+      const pEl = row.querySelector('.dir-phase');
+      const uEl = row.querySelector('[data-field="dir-utc"]');
+      const dEl = row.querySelector('[data-field="dir-dst"]');
+      if (tEl) tEl.textContent = `${snap.time.main}${snap.time.period ? ' ' + snap.time.period : ''}`;
+      if (pEl) pEl.textContent = snap.phase.icon;
+      if (uEl) uEl.textContent = snap.utcLabel;
+      if (dEl) dEl.classList.toggle('is-hidden', !snap.dst);
+    });
+
+    // 5. Update map renderer state
+    if (mapRenderer) {
+      mapRenderer.setState({
+        date,
+        referenceId: state.referenceId,
+        pinnedIds: new Set(state.pinnedIds),
+        selectedId: state.selectedId,
+        activeRegion: state.activeRegion,
+        showTerminator: state.showTerminator,
+        showTzBands: state.showTzBands,
+        showLabels: state.showLabels,
+        theme: state.theme
+      });
+    }
+
+    // 6. Re-render meeting matrix if day or reference hour changed
+    const meetingKey = `${refCap.id}|${refSnap.isoDate}|${refSnap.parts.hour}|${state.pinnedIds.join(',')}`;
+    if (meetingKey !== lastMeetingDayKey) {
+      lastMeetingDayKey = meetingKey;
+      renderMeetingPlanner();
+    }
+  }
+
+  // --- 24-Hour Meeting Planner Matrix ---
+  function renderMeetingPlanner() {
+    const container = document.getElementById('meetingMatrix');
+    const summaryEl = document.getElementById('meetingOverlapSummary');
+    if (!container) return;
+
+    const date = getActiveDate();
+    const refCap = getCapital(state.referenceId);
+    const pinned = getPinnedCapitals();
+    const matrix = TE.computeMeetingMatrix(date, refCap, pinned);
+
+    const idealHours = matrix.slots.filter((s) => s.quality === 'ideal').map((s) => s.refHour);
+    const goodHours = matrix.slots.filter((s) => s.quality === 'good').map((s) => s.refHour);
+
+    if (summaryEl) {
+      if (idealHours.length > 0) {
+        const ranges = formatHourRanges(idealHours);
+        summaryEl.innerHTML = `<span class="overlap-dot ideal"></span> 所有釘選首都皆為辦公時段（09–18）：<strong>${refCap.nameZh} ${ranges}</strong>`;
+      } else if (goodHours.length > 0) {
+        const ranges = formatHourRanges(goodHours);
+        summaryEl.innerHTML = `<span class="overlap-dot good"></span> 建議跨時區彈性時段（全體清醒 07–22）：<strong>${refCap.nameZh} ${ranges}</strong>`;
+      } else {
+        summaryEl.innerHTML = `<span class="overlap-dot fair"></span> 跨越極大時差（無全體清醒交集），可點擊下方任一小時格探索最佳折衷時段。`;
+      }
+    }
+
+    const headerCells = matrix.slots
+      .map((s) => {
+        const isActive = s.refHour === matrix.currentRefHour;
+        return `<th class="mp-hour-head ${isActive ? 'is-active' : ''} quality-${s.quality}" data-mp-hour="${s.refHour}" title="點擊跳轉至 ${refCap.nameZh} ${String(s.refHour).padStart(2, '0')}:00">${String(s.refHour).padStart(2, '0')}</th>`;
+      })
+      .join('');
+
+    const rows = pinned
+      .map((cap, cityIdx) => {
+        const isRef = cap.id === state.referenceId;
+        const cells = matrix.slots
+          .map((slot) => {
+            const ch = slot.cityHours[cityIdx];
+            const isActive = slot.refHour === matrix.currentRefHour;
+            const hrText = String(ch.hour).padStart(2, '0');
+            const minTag =
+              ch.minute !== 0
+                ? `<span class="mp-min-tag">:${String(ch.minute).padStart(2, '0')}</span>`
+                : '';
+            const dayTag =
+              ch.hour === 0 && ch.dayShift !== 0
+                ? `<span class="mp-day-tag">${ch.dayShift > 0 ? '+1' : '-1'}</span>`
+                : '';
+            return `<td class="mp-cell tier-${ch.tier} ${isActive ? 'is-active' : ''}" data-mp-hour="${slot.refHour}" title="${cap.nameZh} ${hrText}:${String(ch.minute).padStart(2, '0')}">${hrText}${minTag}${dayTag}</td>`;
+          })
+          .join('');
+
+        return `
+          <tr>
+            <th class="mp-city-cell ${isRef ? 'is-ref' : ''}">
+              ${countryBadgeHtml(cap.code, 'sm')}
+              <span class="mp-city-name">${cap.nameZh}</span>
+            </th>
+            ${cells}
+          </tr>
+        `;
+      })
+      .join('');
+
+    container.innerHTML = `
+      <table class="mp-table">
+        <thead>
+          <tr>
+            <th class="mp-corner">${refCap.nameZh}基準</th>
+            ${headerCells}
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  function formatHourRanges(hours) {
+    if (!hours.length) return '';
+    const ranges = [];
+    let start = hours[0];
+    let prev = hours[0];
+    for (let i = 1; i <= hours.length; i++) {
+      if (hours[i] === prev + 1) {
+        prev = hours[i];
+      } else {
+        ranges.push(`${String(start).padStart(2, '0')}:00–${String((prev + 1) % 24).padStart(2, '0')}:00`);
+        start = hours[i];
+        prev = hours[i];
+      }
+    }
+    return ranges.join('、');
+  }
+
+  // --- Searchable Capital Directory ---
+  function renderDirectory() {
+    const listEl = document.getElementById('directoryList');
+    const countEl = document.getElementById('directoryCount');
+    if (!listEl) return;
+
+    const date = getActiveDate();
+    const refCap = getCapital(state.referenceId);
+    const q = state.searchQuery.trim().toLowerCase();
+
+    let filtered = CAPITALS.filter((cap) => {
+      if (state.activeRegion !== 'all' && cap.region !== state.activeRegion) return false;
+      if (!q) return true;
+      const offsetLabel = TE.formatUtcOffset(TE.getOffsetMinutes(date, cap.tz)).toLowerCase();
+      return (
+        cap.nameZh.toLowerCase().includes(q) ||
+        cap.nameEn.toLowerCase().includes(q) ||
+        cap.countryZh.toLowerCase().includes(q) ||
+        cap.countryEn.toLowerCase().includes(q) ||
+        cap.code.toLowerCase().includes(q) ||
+        offsetLabel.includes(q)
+      );
+    });
+
+    filtered.sort((a, b) => {
+      if (state.sortBy === 'name') return a.nameZh.localeCompare(b.nameZh, 'zh-Hant');
+      const oa = TE.getOffsetMinutes(date, a.tz);
+      const ob = TE.getOffsetMinutes(date, b.tz);
+      return state.sortBy === 'offset-desc' ? ob - oa : oa - ob;
+    });
+
+    if (countEl) countEl.textContent = `${filtered.length} / ${CAPITALS.length}`;
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty-state">找不到符合「${escapeHtml(state.searchQuery)}」的首都城市</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered
+      .map((cap) => {
+        const snap = TE.getCapitalSnapshot(cap, date, refCap, state.use12h);
+        const isPinned = state.pinnedIds.includes(cap.id);
+        const isRef = cap.id === state.referenceId;
+        return `
+          <div class="dir-item ${isPinned ? 'is-pinned' : ''} ${isRef ? 'is-ref' : ''}" data-dir-id="${cap.id}">
+            <div class="dir-left" data-action="focus-select" data-id="${cap.id}">
+              ${countryBadgeHtml(cap.code, 'md')}
+              <div class="dir-info">
+                <div class="dir-title">
+                  <span>${cap.nameZh}</span>
+                  <span class="dir-country">${cap.countryZh}</span>
+                  <span class="mini-dst ${snap.dst ? '' : 'is-hidden'}" data-field="dir-dst">DST</span>
+                </div>
+                <div class="dir-sub">${cap.nameEn} · <span class="mono" data-field="dir-utc">${snap.utcLabel}</span></div>
+              </div>
+            </div>
+            <div class="dir-right">
+              <span class="dir-phase">${snap.phase.icon}</span>
+              <span class="dir-time mono">${snap.time.main}${snap.time.period ? ' ' + snap.time.period : ''}</span>
+              <button class="pin-btn ${isPinned ? 'active' : ''}" data-action="toggle-pin" data-id="${cap.id}" title="${isPinned ? '取消釘選' : '加入比較看板'}">
+                ${isPinned ? '已釘選' : '+ 比較'}
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  // --- Reference Selector Dropdown ---
+  function renderReferenceSelect() {
+    const sel = document.getElementById('referenceSelect');
+    if (!sel) return;
+    sel.innerHTML = CAPITALS.map(
+      (c) =>
+        `<option value="${c.id}" ${c.id === state.referenceId ? 'selected' : ''}>[${c.code}] ${c.nameZh} (${c.countryZh})</option>`
+    ).join('');
+  }
+
+  // --- Region Tabs ---
+  function renderRegionTabs() {
+    const container = document.getElementById('regionTabs');
+    if (!container) return;
+    container.innerHTML = Object.entries(REGIONS)
+      .map(
+        ([key, meta]) =>
+          `<button class="region-tab ${state.activeRegion === key ? 'active' : ''}" data-region="${key}">${meta.short}</button>`
+      )
+      .join('');
+  }
+
+  // --- State Mutators ---
+  function setReferenceCapital(id) {
+    state.referenceId = id;
+    state.selectedId = id;
+    if (!state.pinnedIds.includes(id)) {
+      state.pinnedIds.unshift(id);
+    }
+    saveState();
+    renderReferenceSelect();
+    renderPinnedCards();
+    renderDirectory();
+    lastMeetingDayKey = '';
+    updateLiveReadouts();
+    const cap = getCapital(id);
+    showToast(`已切換基準首都為「${cap.nameZh}」`);
+  }
+
+  function togglePin(id) {
+    const idx = state.pinnedIds.indexOf(id);
+    const cap = getCapital(id);
+    if (idx >= 0) {
+      if (state.pinnedIds.length <= 1) {
+        showToast('至少需要保留一座比較城市');
+        return;
+      }
+      state.pinnedIds.splice(idx, 1);
+      if (state.referenceId === id) {
+        state.referenceId = state.pinnedIds[0];
+        renderReferenceSelect();
+      }
+      showToast(`已從比較看板移除「${cap.nameZh}」`);
+    } else {
+      if (state.pinnedIds.length >= 10) {
+        showToast('最多同時釘選 10 座首都進行比較');
+        return;
+      }
+      state.pinnedIds.push(id);
+      showToast(`已將「${cap.nameZh}」加入比較看板與會議規劃`);
+    }
+    saveState();
+    renderPinnedCards();
+    renderDirectory();
+    lastMeetingDayKey = '';
+    updateLiveReadouts();
+  }
+
+  function enterSimulationMode(targetDate) {
+    state.mode = 'simulate';
+    state.simulatedDate = targetDate;
+    syncModeIndicators();
+    syncSliderFromDate();
+    lastMeetingDayKey = '';
+    updateLiveReadouts();
+  }
+
+  function returnToLiveMode() {
+    state.mode = 'live';
+    syncModeIndicators();
+    lastMeetingDayKey = '';
+    updateLiveReadouts();
+    showToast('已切回全球即時時間 (LIVE)');
+  }
+
+  function syncModeIndicators() {
+    const pill = document.getElementById('modeBadge');
+    const liveBtn = document.getElementById('btnLiveNow');
+    const isLive = state.mode === 'live';
+    if (pill) {
+      pill.textContent = isLive ? '● LIVE 即時同步' : '⏱ 模擬時間模式';
+      pill.className = `mode-badge ${isLive ? 'live' : 'sim'}`;
+    }
+    if (liveBtn) {
+      liveBtn.classList.toggle('active', isLive);
+    }
+  }
+
+  function syncSliderFromDate() {
+    const refCap = getCapital(state.referenceId);
+    const refSnap = TE.getCapitalSnapshot(refCap, getActiveDate(), refCap, false);
+    const slider = document.getElementById('timeSlider');
+    const dateInput = document.getElementById('datePicker');
+    const label = document.getElementById('sliderTimeLabel');
+    const mins = refSnap.parts.hour * 60 + refSnap.parts.minute;
+    if (slider) slider.value = String(Math.floor(mins / 15) * 15);
+    if (dateInput) dateInput.value = refSnap.isoDate;
+    if (label) {
+      label.textContent = `${String(refSnap.parts.hour).padStart(2, '0')}:${String(refSnap.parts.minute).padStart(2, '0')}`;
+    }
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const btn = document.getElementById('btnThemeToggle');
+    if (btn) {
+      btn.textContent = state.theme === 'dark' ? '☀️ 淺色模式' : '🌙 深色天文';
+    }
+    if (mapRenderer) {
+      mapRenderer.setState({ theme: state.theme });
+    }
+  }
+
+  function copyMeetingSummary() {
+    const date = getActiveDate();
+    const refCap = getCapital(state.referenceId);
+    const pinned = getPinnedCapitals();
+    const modeLabel = state.mode === 'live' ? '目前全球時間' : '跨國會議時間方案';
+    const lines = [`🌐 ${modeLabel}（基準：${refCap.nameZh}）`, '--------------------------------'];
+    pinned.forEach((cap) => {
+      const snap = TE.getCapitalSnapshot(cap, date, refCap, state.use12h);
+      const dstStr = snap.dst ? ' [DST]' : '';
+      lines.push(
+        `[${cap.code}] ${cap.nameZh} (${cap.countryZh}): ${snap.isoDate} ${snap.time.main}${snap.time.period ? ' ' + snap.time.period : ''} (${snap.utcLabel}${dstStr})`
+      );
+    });
+    const text = lines.join('\n');
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => showToast('已複製多國時區摘要至剪貼簿！'))
+        .catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('已複製多國時區摘要至剪貼簿！');
+  }
+
+  // --- Map Tooltip ---
+  function handleMapHover(hit) {
+    const tooltip = document.getElementById('mapTooltip');
+    if (!tooltip) return;
+    if (!hit) {
+      tooltip.classList.remove('visible');
+      return;
+    }
+    const cap = hit.capital;
+    const date = getActiveDate();
+    const refCap = getCapital(state.referenceId);
+    const snap = TE.getCapitalSnapshot(cap, date, refCap, state.use12h);
+    const isPinned = state.pinnedIds.includes(cap.id);
+
+    tooltip.innerHTML = `
+      <div class="tt-header">
+        ${countryBadgeHtml(cap.code, 'md')}
+        <div>
+          <div class="tt-name">${cap.nameZh} <span class="tt-country">${cap.countryZh}</span></div>
+          <div class="tt-en">${cap.nameEn} · ${snap.utcLabel}${snap.dst ? ' (DST)' : ''}</div>
+        </div>
+      </div>
+      <div class="tt-time-row">
+        <span class="tt-time mono">${snap.time.main}<span>:${snap.time.sec}</span> ${snap.time.period}</span>
+        <span class="tt-phase">${snap.phase.icon} ${snap.phase.label}</span>
+      </div>
+      <div class="tt-meta">${snap.dateLabel} · ${snap.diffText}</div>
+      <div class="tt-hint">${isPinned ? '點擊設為基準或聚焦' : '點擊加入比較看板'}</div>
+    `;
+
+    const pad = 16;
+    const mapWrap = document.getElementById('mapCanvasWrap');
+    const wrapW = mapWrap.clientWidth;
+    const wrapH = mapWrap.clientHeight;
+    let left = hit.x + 16;
+    let top = hit.y - 20;
+    if (left + 230 > wrapW) left = hit.x - 242;
+    if (top + 135 > wrapH) top = wrapH - 142;
+    if (top < pad) top = pad;
+    if (left < pad) left = pad;
+
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+    tooltip.classList.add('visible');
+  }
+
+  // --- Event Binding ---
+  function bindEvents() {
+    // Reference selector
+    document.getElementById('referenceSelect').addEventListener('change', (e) => {
+      setReferenceCapital(e.target.value);
+      const cap = getCapital(e.target.value);
+      mapRenderer.focusLocation(cap.lat, cap.lon, 1.9);
+    });
+
+    // 12h / 24h toggle
+    const formatBtn = document.getElementById('btnFormatToggle');
+    formatBtn.addEventListener('click', () => {
+      state.use12h = !state.use12h;
+      formatBtn.textContent = state.use12h ? '12 小時制' : '24 小時制';
+      saveState();
+      updateLiveReadouts();
+      renderDirectory();
+    });
+    formatBtn.textContent = state.use12h ? '12 小時制' : '24 小時制';
+
+    // Theme toggle
+    document.getElementById('btnThemeToggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
+
+    // Map layer toggles
+    document.getElementById('toggleTerminator').addEventListener('change', (e) => {
+      state.showTerminator = e.target.checked;
+      updateLiveReadouts();
+    });
+    document.getElementById('toggleTzBands').addEventListener('change', (e) => {
+      state.showTzBands = e.target.checked;
+      updateLiveReadouts();
+    });
+    document.getElementById('toggleLabels').addEventListener('change', (e) => {
+      state.showLabels = e.target.checked;
+      updateLiveReadouts();
+    });
+
+    // Zoom buttons
+    document.getElementById('btnZoomIn').addEventListener('click', () => mapRenderer.zoomBy(1.4));
+    document.getElementById('btnZoomOut').addEventListener('click', () => mapRenderer.zoomBy(0.72));
+    document.getElementById('btnZoomReset').addEventListener('click', () => mapRenderer.resetView());
+
+    // Time slider & Date picker
+    const timeSlider = document.getElementById('timeSlider');
+    const datePicker = document.getElementById('datePicker');
+
+    function handleTimeInput() {
+      const refCap = getCapital(state.referenceId);
+      const mins = parseInt(timeSlider.value, 10);
+      const dateStr = datePicker.value || TE.getCapitalSnapshot(refCap, getActiveDate(), refCap).isoDate;
+      const targetDate = TE.wallClockToDate(dateStr, mins, refCap.tz);
+      enterSimulationMode(targetDate);
+    }
+
+    timeSlider.addEventListener('input', handleTimeInput);
+    datePicker.addEventListener('change', handleTimeInput);
+
+    // Quick time presets
+    document.getElementById('btnLiveNow').addEventListener('click', returnToLiveMode);
+    document.getElementById('btnPlus1h').addEventListener('click', () => {
+      enterSimulationMode(new Date(getActiveDate().getTime() + 3600000));
+    });
+    document.getElementById('btnPlus3h').addEventListener('click', () => {
+      enterSimulationMode(new Date(getActiveDate().getTime() + 3 * 3600000));
+    });
+    document.getElementById('btnSummerSolstice').addEventListener('click', () => {
+      const refCap = getCapital(state.referenceId);
+      const yr = new Date().getUTCFullYear();
+      const target = TE.wallClockToDate(`${yr}-06-21`, 12 * 60, refCap.tz);
+      enterSimulationMode(target);
+      showToast('已模擬夏至日 (6/21) — 觀察北半球夏令時間與極晝晨昏線');
+    });
+    document.getElementById('btnWinterSolstice').addEventListener('click', () => {
+      const refCap = getCapital(state.referenceId);
+      const yr = new Date().getUTCFullYear();
+      const target = TE.wallClockToDate(`${yr}-12-21`, 12 * 60, refCap.tz);
+      enterSimulationMode(target);
+      showToast('已模擬冬至日 (12/21) — 觀察南半球夏令時間與冬季日照');
+    });
+
+    // Copy summary button
+    document.getElementById('btnCopyMeeting').addEventListener('click', copyMeetingSummary);
+
+    // Meeting matrix click delegation (jump to clicked hour)
+    document.getElementById('meetingMatrix').addEventListener('click', (e) => {
+      const cell = e.target.closest('[data-mp-hour]');
+      if (!cell) return;
+      const hour = parseInt(cell.getAttribute('data-mp-hour'), 10);
+      const refCap = getCapital(state.referenceId);
+      const refSnap = TE.getCapitalSnapshot(refCap, getActiveDate(), refCap);
+      const targetDate = TE.wallClockToDate(refSnap.isoDate, hour * 60, refCap.tz);
+      enterSimulationMode(targetDate);
+      showToast(`已跳轉至 ${refCap.nameZh} ${String(hour).padStart(2, '0')}:00`);
+    });
+
+    // Pinned cards action delegation
+    document.getElementById('pinnedCardsGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-action');
+      const id = btn.getAttribute('data-id');
+      if (action === 'unpin') togglePin(id);
+      else if (action === 'set-ref') setReferenceCapital(id);
+      else if (action === 'focus') {
+        state.selectedId = id;
+        const cap = getCapital(id);
+        mapRenderer.focusLocation(cap.lat, cap.lon, 2.5);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+
+    // Directory search, sort & region tabs
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderDirectory();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
+      renderDirectory();
+    });
+
+    document.getElementById('regionTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-region]');
+      if (!tab) return;
+      state.activeRegion = tab.getAttribute('data-region');
+      renderRegionTabs();
+      renderDirectory();
+      const meta = REGIONS[state.activeRegion];
+      if (meta && mapRenderer) {
+        if (state.activeRegion === 'all') mapRenderer.resetView();
+        else mapRenderer.focusLocation(meta.center[0], meta.center[1], meta.zoom);
+      }
+    });
+
+    document.getElementById('directoryList').addEventListener('click', (e) => {
+      const pinBtn = e.target.closest('[data-action="toggle-pin"]');
+      if (pinBtn) {
+        togglePin(pinBtn.getAttribute('data-id'));
+        return;
+      }
+      const focusArea = e.target.closest('[data-action="focus-select"]');
+      if (focusArea) {
+        const id = focusArea.getAttribute('data-id');
+        state.selectedId = id;
+        const cap = getCapital(id);
+        mapRenderer.focusLocation(cap.lat, cap.lon, 2.4);
+      }
+    });
+  }
+
+  // --- Bootstrap ---
+  function init() {
+    loadSavedState();
+    applyTheme();
+    renderReferenceSelect();
+    renderRegionTabs();
+    renderPinnedCards();
+    renderDirectory();
+    syncModeIndicators();
+
+    const canvas = document.getElementById('worldMapCanvas');
+    const cursorReadout = document.getElementById('mapCursorReadout');
+
+    mapRenderer = new window.WorldMapRenderer(canvas, {
+      capitals: CAPITALS,
+      landmasses: window.WORLD_LANDMASSES,
+      onHover: handleMapHover,
+      onSelect: (cap) => {
+        state.selectedId = cap.id;
+        if (!state.pinnedIds.includes(cap.id)) {
+          togglePin(cap.id);
+        } else {
+          setReferenceCapital(cap.id);
+        }
+      },
+      onCursorGeo: (geo) => {
+        if (!cursorReadout) return;
+        if (!geo || geo.lat > 85 || geo.lat < -65) {
+          cursorReadout.textContent = '滑鼠移至地圖探索各國首都即時時間・滾輪可縮放';
+          return;
+        }
+        const latStr = `${Math.abs(geo.lat).toFixed(1)}°${geo.lat >= 0 ? 'N' : 'S'}`;
+        const lonStr = `${Math.abs(geo.lon).toFixed(1)}°${geo.lon >= 0 ? 'E' : 'W'}`;
+        const approxUtc = Math.round(geo.lon / 15);
+        const utcStr = approxUtc === 0 ? 'UTC±0' : approxUtc > 0 ? `UTC+${approxUtc}` : `UTC${approxUtc}`;
+        cursorReadout.textContent = `座標 ${latStr}, ${lonStr} · 經度時區約 ${utcStr}`;
+      }
+    });
+
+    bindEvents();
+    updateLiveReadouts();
+
+    // Update live clocks every second
+    setInterval(() => {
+      if (state.mode === 'live') {
+        updateLiveReadouts();
+      }
+    }, 1000);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+
+  </script>
+</body>
+</html>
